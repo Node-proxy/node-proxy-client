@@ -1,22 +1,10 @@
-; Product identity: defaults mirror brand.env; script/build_installer.sh passes the real values with /D.
-#ifndef AppName
-  #define AppName "Node Proxy Client"
-#endif
-#ifndef AppExe
-  #define AppExe "NodeProxyClient"
-#endif
-#ifndef CoreExe
-  #define CoreExe "NodeProxyCore"
-#endif
-#ifndef BrandId
-  #define BrandId "nodeproxy"
-#endif
-#ifndef Publisher
-  #define Publisher "Node Proxy"
-#endif
-#ifndef AppIdGuid
-  #define AppIdGuid "6F1C2E7A-4B8D-4C1E-9E52-3A7D0B9C5F21"
-#endif
+#define AppName "Node Proxy Client"
+#define AppExe "NodeProxyClient"
+#define CoreExe "NodeProxyCore"
+#define BrandId "nodeproxy"
+#define Publisher "Node Proxy"
+#define AppIdGuid "6F1C2E7A-4B8D-4C1E-9E52-3A7D0B9C5F21"
+; script/build_installer.sh passes the version with /D.
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif

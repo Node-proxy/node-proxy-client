@@ -240,10 +240,9 @@ jobs:
         if: env.PACKAGE == 'true'
         shell: bash
         run: |
-          BRAND_EXE=$(sed -n 's/^BRAND_EXE=//p' brand.env | tr -d '\r')
           mkdir -p out
-          mv "$DEST" "out/$BRAND_EXE"
-          cd out && 7z a -tzip -mx=5 "../$BRAND_EXE-$INPUT_VERSION-windows-amd64.zip" "$BRAND_EXE" > /dev/null
+          mv "$DEST" out/NodeProxyClient
+          cd out && 7z a -tzip -mx=5 "../NodeProxyClient-$INPUT_VERSION-windows-amd64.zip" NodeProxyClient > /dev/null
       - uses: actions/upload-artifact@v7.0.2
         if: env.PACKAGE == 'true'
         with:

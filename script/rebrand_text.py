@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace the upstream product name in user-visible text with BRAND_NAME from brand.env.
+"""Replace the upstream product name in user-visible text with "Node Proxy Client".
 
 Touches only text the user reads: C/C++ string literals, <string> in .ui files, <source>/<translation> in .ts files.
 File names, resource paths, wire formats (throne://, throne-route-profile, THRN backups), env vars (THRONE_*),
@@ -32,23 +32,17 @@ TS_TEXT = re.compile(r"(<(?:source|translation)(?:\s[^>]*)?>)(.*?)(</(?:source|t
 
 # Literals that are identities or protocol labels, not prose, even though they hold the bare word.
 SKIP_LITERALS = {
+    '"Node Proxy. Based on Throne (GPL-3.0)"',  # the licence credit names the upstream project
     '"Throne"',  # handled through Brand:: where it is an identity; prose uses longer strings
 }
 
 
-def brand_value(key: str) -> str:
-    for line in (ROOT / "brand.env").read_text(encoding="utf-8").splitlines():
-        if line.startswith(key + "="):
-            return line.split("=", 1)[1].strip()
-    sys.exit(f"{key} missing in brand.env")
-
-
 def brand_name() -> str:
-    return brand_value("BRAND_NAME")
+    return "Node Proxy Client"
 
 
 def rebrand_words(text: str, name: str) -> str:
-    return WORD.sub(name, CORE_WORD.sub(brand_value("BRAND_CORE_EXE"), text))
+    return WORD.sub(name, CORE_WORD.sub("NodeProxyCore", text))
 
 
 def rebrand_cpp(text: str, name: str) -> str:

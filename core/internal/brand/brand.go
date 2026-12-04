@@ -1,5 +1,4 @@
-// Package brand holds the product identity the core needs at runtime.
-// script/build_go.sh overrides these with -ldflags -X from cmake/Brand.cmake values, so GUI and core always match.
+// Package brand holds the product identity the core needs at runtime; it matches include/global/Brand.hpp.
 package brand
 
 var (

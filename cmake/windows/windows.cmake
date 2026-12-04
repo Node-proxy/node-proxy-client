@@ -7,12 +7,12 @@ include(cmake/windows/generate_product_version.cmake)
 generate_product_version(
         QV2RAY_RC
         ICON "${CMAKE_SOURCE_DIR}/res/Throne.ico"
-        NAME "${BRAND_NAME}"
-        BUNDLE "${BRAND_NAME}"
-        COMPANY_NAME "${BRAND_COMPANY}"
-        COMPANY_COPYRIGHT "${BRAND_COPYRIGHT}"
-        FILE_DESCRIPTION "${BRAND_NAME}"
-        ORIGINAL_FILENAME "${BRAND_EXE}.exe"
+        NAME "Node Proxy Client"
+        BUNDLE "Node Proxy Client"
+        COMPANY_NAME "Node Proxy"
+        COMPANY_COPYRIGHT "Node Proxy. Based on Throne (GPL-3.0)"
+        FILE_DESCRIPTION "Node Proxy Client"
+        ORIGINAL_FILENAME "NodeProxyClient.exe"
         VERSION_MAJOR ${NKR_VERSION_MAJOR}
         VERSION_MINOR ${NKR_VERSION_MINOR}
         VERSION_PATCH ${NKR_VERSION_PATCH}

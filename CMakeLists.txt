@@ -39,7 +39,6 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools ${QT_DBUS_COM
 find_package(Qt6 QUIET OPTIONAL_COMPONENTS Svg)
 
 include("cmake/nkr.cmake")
-include("cmake/Brand.cmake")
 
 #### Platform Variables ####
 if (APPLE)
@@ -933,11 +932,11 @@ set_target_properties(Throne PROPERTIES
         MACOSX_BUNDLE_ICON_FILE "Throne.icns"
         RESOURCE ${MACOSX_ICON}
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/res/MacOSXBundleInfo.plist
-        MACOSX_BUNDLE_GUI_IDENTIFIER ${BRAND_BUNDLE_ID}
+        MACOSX_BUNDLE_GUI_IDENTIFIER com.node-proxy.client
         MACOSX_BUNDLE TRUE
         WIN32_EXECUTABLE TRUE
         # The CMake target stays "Throne" (upstream merges); the shipped binary carries the brand.
-        OUTPUT_NAME "${BRAND_EXE}"
+        OUTPUT_NAME "NodeProxyClient"
 )
 
 if (WIN32 AND MSVC)

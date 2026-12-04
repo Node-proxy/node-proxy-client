@@ -1,7 +1,17 @@
 #pragma once
 
-// Product identity. Values come from cmake/Brand.cmake through the generated Brand.h.
-#include "Brand.h"
+// Product identity.
+#define BRAND_NAME "Node Proxy Client"
+#define BRAND_EXE "NodeProxyClient"
+#define BRAND_CORE_EXE "NodeProxyCore"
+#define BRAND_ID "nodeproxy"
+#define BRAND_COMPANY "Node Proxy"
+#define BRAND_COPYRIGHT "Node Proxy. Based on Throne (GPL-3.0)"
+#define BRAND_WEBSITE "https://node-proxy.com"
+#define BRAND_PROXY_SHOP_URL "https://node-proxy.com"
+#define BRAND_UPDATE_REPO ""
+#define BRAND_SOURCE_URL "https://github.com/throneproj/Throne"
+#define BRAND_VPN_SHOP_URL ""
 
 #include <QString>
 #include <QUrl>
@@ -32,7 +42,7 @@ namespace Brand {
         return url.toString(QUrl::FullyEncoded);
     }
 
-    // Recommended VPN service for users without their own server; empty until one is chosen (brand.env).
+    // Recommended VPN service for users without their own server; empty until one is chosen.
     inline QString vpnShopUrl() { return QStringLiteral(BRAND_VPN_SHOP_URL); }
     inline bool hasVpnRecommendation() { return !vpnShopUrl().isEmpty(); }
 } // namespace Brand

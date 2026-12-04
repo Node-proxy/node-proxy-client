@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QKeySequence>
-#include "Brand.h"
+#include "include/global/Brand.hpp"
 #include <QMap>
 #include <QString>
 #include <QStringList>

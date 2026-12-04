@@ -3,11 +3,6 @@ set -e
 
 TAGS="with_clash_api,with_quic,with_wireguard,with_utls,with_dhcp,with_tailscale,with_openvpn,with_openconnect,badlinkname,tfogo_checklinkname0"
 
-# Product identity (brand.env at the repo root): the core binary name and the names the core checks at runtime.
-while IFS='=' read -r key value; do
-  [[ "$key" =~ ^BRAND_[A-Z_]+$ ]] && printf -v "$key" '%s' "${value%$'\r'}"
-done < "$(dirname "${BASH_SOURCE[0]}")/../brand.env"
-BRAND_LDFLAGS="-X 'ThroneCore/internal/brand.GUIExe=${BRAND_EXE}' -X 'ThroneCore/internal/brand.CoreExe=${BRAND_CORE_EXE}' -X 'ThroneCore/internal/brand.Name=${BRAND_NAME}' -X 'ThroneCore/internal/brand.ID=${BRAND_ID}'"
 
 rm -rf $DEST
 mkdir -p $DEST
@@ -54,13 +49,6 @@ legacy_modfile() {
   done <<< "$modules"
   go mod edit -go="$legacy" -toolchain=none "$LEGACY_WORK/go.mod"
 }
-
-# The updater only serves self-updates, which need a release channel of our own.
-if [[ -n "$BRAND_UPDATE_REPO" ]] && [[ "$GOOS" == "windows" || "$GOOS" == "linux" ]]; then
-    FILE=$([[ "$GOOS" == "windows" ]] && echo "updater-windows-x${GOARCH: -2}.exe" || echo "updater-linux-$GOARCH")
-    curl -fLso "$DEST/updater$([[ "$GOOS" == "windows" ]] && echo ".exe")" "https://github.com/throneproj/updater/releases/latest/download/$FILE"
-    [[ "$GOOS" == "linux" ]] && chmod +x "$DEST/updater"
-fi
 
 case "$GOOS" in
   windows)
@@ -111,6 +99,6 @@ if $IS_LEGACY; then
   legacy_modfile
   BUILD_FLAGS=(-modfile="$LEGACY_WORK/go.mod")
 fi
-CORE_OUT="$DEST/$BRAND_CORE_EXE$([[ "$GOOS" == "windows" ]] && echo ".exe")"
-$GOCMD build -v "${BUILD_FLAGS[@]}" -o "$CORE_OUT" -trimpath -ldflags "-w -s ${BRAND_LDFLAGS} -X 'github.com/sagernet/sing-box/constant.Version=${VERSION_SINGBOX}' -X 'internal/godebug.defaultGODEBUG=multipathtcp=0' -checklinkname=0" -tags "$TAGS"
+CORE_OUT="$DEST/NodeProxyCore$([[ "$GOOS" == "windows" ]] && echo ".exe")"
+$GOCMD build -v "${BUILD_FLAGS[@]}" -o "$CORE_OUT" -trimpath -ldflags "-w -s -X 'github.com/sagernet/sing-box/constant.Version=${VERSION_SINGBOX}' -X 'internal/godebug.defaultGODEBUG=multipathtcp=0' -checklinkname=0" -tags "$TAGS"
 popd
