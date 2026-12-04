@@ -1,0 +1,292 @@
+# Windows x64 build of the branded client: core (Go), GUI (Qt/MSVC), installer, portable zip; a version publishes a release.
+# Trimmed from build.yml (the upstream all-platform matrix), which stays for later macOS/Linux work.
+#
+# Versions follow SemVer: X.Y.Z, or X.Y.Z-alpha.N / -beta.N / -rc.N for a pre-release. A release is published by
+#   - Actions > Windows build > Run workflow on main with a version (the tag vX.Y.Z is created), or
+#   - pushing a tag vX.Y.Z.
+# Every other build is X.Y.Z-dev.N (the next patch after the last release tag, N = the run number) and publishes nothing.
+name: Windows build
+on:
+  push:
+    branches: [ "feature/**", "main", "dev" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example 0.1.0 or 0.2.0-beta.1 (empty = a test build, no release)"
+        required: false
+        default: ""
+      package:
+        description: "Build the installer and the portable zip (off = only check that everything compiles)"
+        type: boolean
+        required: false
+        default: true
+env:
+  GO_VERSION: "1.27.4"
+  PROTOC_VERSION: "36.2"
+  QT_VERSION: "6.12.1"
+  # Part of the Qt archive cache key: bump it whenever throneproj/buildqt republishes a Qt_<version> release.
+  QT_BUILD_REV: "1"
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - id: v
+        shell: bash
+        env:
+          INPUT: ${{ github.event.inputs.version }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          release=false
+          if [[ "$EVENT" == workflow_dispatch && -n "$INPUT" ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::Releases are made from main"; exit 1; }
+            version="${INPUT#v}"; release=true
+            if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+              echo "::error::Version $version was already released"; exit 1
+            fi
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF#refs/tags/v}"; release=true
+          else
+            last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
+            if [[ -z "$last" ]]; then
+              base=0.1.0
+            else
+              base="${last#v}"
+              if [[ "$base" == *-* ]]; then
+                base="${base%%-*}"
+              else
+                IFS=. read -r major minor patch <<< "$base"
+                base="$major.$minor.$((patch + 1))"
+              fi
+            fi
+            version="$base-dev.$GITHUB_RUN_NUMBER"
+          fi
+          if [[ "$release" == true && ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "::error::\"$version\" is not a release version: X.Y.Z or X.Y.Z-alpha.N / -beta.N / -rc.N"; exit 1
+          fi
+          echo "Version $version, release: $release"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Checking the engine/UI boundary
+        run: cmake -DROOT=${{ github.workspace }} -P cmake/EngineBoundary.cmake
+      - name: User-visible text carries the brand
+        run: python3 script/rebrand_text.py --check
+      - name: Shell scripts parse
+        run: bash -n script/build_go.sh script/deploy_windows.sh
+
+  core:
+    runs-on: ubuntu-22.04
+    env:
+      DEST: ${{ github.workspace }}/deployment/windows-amd64
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+      - name: Install protoc
+        run: |
+          set -euo pipefail
+          curl -fLso "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$PROTOC_VERSION/protoc-$PROTOC_VERSION-linux-x86_64.zip"
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+      - name: Build core
+        shell: bash
+        run: GOOS=windows GOARCH=amd64 ./script/build_go.sh
+      - name: Pack
+        run: tar czf artifacts.tgz ./deployment
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: core-windows-amd64
+          path: artifacts.tgz
+
+  # Static checks of the core, off the critical path: the GUI job does not wait for it (go vet alone takes ~3 min).
+  vet:
+    runs-on: ubuntu-22.04
+    env:
+      DEST: ${{ github.workspace }}/deployment/windows-amd64
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+      - name: Install protoc
+        run: |
+          set -euo pipefail
+          curl -fLso "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$PROTOC_VERSION/protoc-$PROTOC_VERSION-linux-x86_64.zip"
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+      - name: Build core (code generation)
+        shell: bash
+        run: GOOS=windows GOARCH=amd64 ./script/build_go.sh
+      - name: go vet (Windows target)
+        working-directory: core
+        run: GOOS=windows GOARCH=amd64 go vet ./... || echo "::warning::go vet reported issues"
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: SagerNet/sing-box-dashboard
+          ref: gh-pages
+          path: dashboard
+      - run: test -f dashboard/index.html
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dashboard
+          path: dashboard
+          if-no-files-found: error
+
+  gui:
+    needs: [ version, lint, core, dashboard ]
+    runs-on: windows-2022
+    env:
+      INPUT_VERSION: ${{ needs.version.outputs.version }}
+      # A release always packages.
+      PACKAGE: ${{ (needs.version.outputs.release == 'true' || github.event.inputs.package != 'false') && 'true' || 'false' }}
+      DEST: ${{ github.workspace }}/deployment/windows-amd64
+      DEST_SUFFIX: windows-amd64
+      ARCH: x64
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: dashboard
+          path: res/dashboard
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: core-windows-amd64
+          path: download-artifact
+      - name: Install MSVC compiler
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -prerelease -property installationPath
+          if (-not $vs) { throw 'Visual Studio not found' }
+          $bat = Join-Path $env:RUNNER_TEMP 'vcvars.cmd'
+          Set-Content -LiteralPath $bat -Encoding ascii -Value "@call `"$vs\VC\Auxiliary\Build\vcvarsall.bat`" x64 >nul && set"
+          $vars = & $bat
+          $changed = foreach ($line in $vars) {
+            $name, $value = $line -split '=', 2
+            if ($null -ne $value -and $value -cne [Environment]::GetEnvironmentVariable($name)) { "$name=$value" }
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value $changed
+      - name: Compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2.24
+        with:
+          key: windows-amd64-${{ env.QT_VERSION }}
+          variant: sccache
+          max-size: 500M
+      - name: Cache Qt and OpenSSL
+        id: cache-winqt
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            qt.7z
+            openssl.7z
+          key: WinQt-${{ env.QT_VERSION }}-x64-${{ env.QT_BUILD_REV }}
+      - name: Download Qt and OpenSSL
+        if: steps.cache-winqt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          curl -fL -o qt.7z "https://github.com/throneproj/buildqt/releases/download/Qt_${QT_VERSION}/Qt_${QT_VERSION}_x64.7z"
+          curl -fL -o openssl.7z https://github.com/throneproj/env_windows_legacy/releases/download/latest/openssl_x64.7z
+      - name: Configure and build
+        shell: bash
+        run: |
+          7z x -y qt.7z > /dev/null
+          7z x -y openssl.7z > /dev/null
+          export CMAKE_PREFIX_PATH=$PWD/Qt/lib/cmake
+          export OPENSSL_ROOT_DIR=$PWD/openssl
+          echo "CPU cores: $NUMBER_OF_PROCESSORS"
+          mkdir build
+          cd build
+          curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
+          cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache ..
+          ninja
+          cd ..
+          ./script/deploy_windows.sh
+      - name: Installer
+        if: env.PACKAGE == 'true'
+        shell: bash
+        run: VERSION="$INPUT_VERSION" ./script/build_installer.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: env.PACKAGE == 'true'
+        with:
+          name: windows-amd64-installer
+          path: deployment/*Setup.exe
+          if-no-files-found: error
+      - name: Portable zip
+        if: env.PACKAGE == 'true'
+        shell: bash
+        run: |
+          BRAND_EXE=$(sed -n 's/^BRAND_EXE=//p' brand.env | tr -d '\r')
+          mkdir -p out
+          mv "$DEST" "out/$BRAND_EXE"
+          cd out && 7z a -tzip -mx=5 "../$BRAND_EXE-$INPUT_VERSION-windows-amd64.zip" "$BRAND_EXE" > /dev/null
+      - uses: actions/upload-artifact@v7.0.2
+        if: env.PACKAGE == 'true'
+        with:
+          name: windows-amd64-portable
+          path: "*-windows-amd64.zip"
+          if-no-files-found: error
+
+  release:
+    needs: [ version, gui ]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: windows-amd64-*
+          path: assets
+          merge-multiple: true
+      - name: Release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This version's section of CHANGELOG.md (a "#### X.Y.Z" heading up to the next one).
+          awk -v v="$VERSION" '/^#### /{on = ($2 == v); next} on' CHANGELOG.md > section.md
+          {
+            if [[ -s section.md ]]; then cat section.md; else echo "Node Proxy Client $VERSION."; fi
+            echo
+            echo "### Скачать"
+            echo
+            echo "- **NodeProxyClientSetup.exe**: установщик для Windows 10 и 11 (64-бит). Подходит большинству."
+            echo "- **NodeProxyClient-$VERSION-windows-amd64.zip**: портативная версия без установки."
+            echo "- **SHA256SUMS.txt**: контрольные суммы файлов."
+          } > notes.md
+      - name: Publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd assets && sha256sum * > SHA256SUMS.txt)
+          flags=(--latest)
+          [[ "$VERSION" == *-* ]] && flags=(--prerelease)
+          gh release create "v$VERSION" assets/* --target "$GITHUB_SHA" --title "Node Proxy Client $VERSION" --notes-file notes.md "${flags[@]}"

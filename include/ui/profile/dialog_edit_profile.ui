@@ -1,0 +1,1801 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DialogEditProfile</class>
+ <widget class="QDialog" name="DialogEditProfile">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1307</width>
+    <height>885</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>0</width>
+    <height>0</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Edit</string>
+  </property>
+  <layout class="QHBoxLayout" name="dialog_layout">
+   <item>
+    <widget class="QWidget" name="left_w" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Minimum" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>400</width>
+       <height>0</height>
+      </size>
+     </property>
+     <layout class="QVBoxLayout" name="left">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetDefaultConstraint</enum>
+      </property>
+      <item>
+       <widget class="QGroupBox" name="groupBox">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="title">
+         <string>Common</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_3">
+         <item>
+          <layout class="QGridLayout" name="gridLayout_2">
+           <item row="2" column="1">
+            <widget class="MyLineEdit" name="address"/>
+           </item>
+           <item row="1" column="1">
+            <widget class="MyLineEdit" name="name"/>
+           </item>
+           <item row="3" column="1">
+            <widget class="QLineEdit" name="port"/>
+           </item>
+           <item row="0" column="0">
+            <widget class="QLabel" name="type_l">
+             <property name="text">
+              <string>Type</string>
+             </property>
+             <property name="buddy">
+              <cstring>type</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="port_l">
+             <property name="text">
+              <string>Port</string>
+             </property>
+             <property name="buddy">
+              <cstring>port</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="address_l">
+             <property name="text">
+              <string>Address</string>
+             </property>
+             <property name="buddy">
+              <cstring>address</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="name_l">
+             <property name="text">
+              <string>Name</string>
+             </property>
+             <property name="buddy">
+              <cstring>name</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="type"/>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QPushButton" name="advanced_button">
+           <property name="text">
+            <string>Advanced Settings</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="bean">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="title">
+         <string notr="true">Bean</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_4">
+         <item>
+          <widget class="QWidget" name="fake" native="true"/>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="xray_settings_box">
+        <property name="title">
+         <string>Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_9">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QWidget" name="widget_4" native="true">
+           <layout class="QGridLayout" name="gridLayout_4">
+            <property name="leftMargin">
+             <number>11</number>
+            </property>
+            <property name="topMargin">
+             <number>11</number>
+            </property>
+            <property name="rightMargin">
+             <number>11</number>
+            </property>
+            <property name="bottomMargin">
+             <number>11</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_9">
+              <property name="text">
+               <string>Network</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_network</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="xray_network"/>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_10">
+              <property name="text">
+               <string>Security</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_security</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QComboBox" name="xray_security"/>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="label_xray_finalmask">
+              <property name="text">
+               <string>Finalmask</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_finalmask_edit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QPushButton" name="xray_finalmask_edit">
+              <property name="text">
+               <string>Not set</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="xray_mux_box" native="true">
+           <layout class="QGridLayout" name="gridLayout_8">
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_17">
+              <property name="text">
+               <string>Multiplex</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_mux</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="xray_mux">
+              <item>
+               <property name="text">
+                <string>Keep default</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Enabled</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Disabled</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Custom</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="0" column="2">
+             <widget class="QPushButton" name="xray_mux_custom">
+              <property name="text">
+               <string>Configure</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="stream_box">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="title">
+         <string>Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout">
+         <item>
+          <layout class="QGridLayout" name="_2">
+           <item row="2" column="0">
+            <widget class="QLabel" name="multiplex_l">
+             <property name="toolTip">
+              <string>Server support is required</string>
+             </property>
+             <property name="text">
+              <string>Multiplex</string>
+             </property>
+             <property name="buddy">
+              <cstring>multiplex</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="security_l">
+             <property name="toolTip">
+              <string>Transport security; must match the server.</string>
+             </property>
+             <property name="text">
+              <string>Security</string>
+             </property>
+             <property name="buddy">
+              <cstring>security</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QComboBox" name="security">
+             <item>
+              <property name="text">
+               <string notr="true"/>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">tls</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="0" column="0">
+            <widget class="QLabel" name="network_l">
+             <property name="toolTip">
+              <string>Transport method; must match the server.</string>
+             </property>
+             <property name="text">
+              <string>Network</string>
+             </property>
+             <property name="buddy">
+              <cstring>network</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <layout class="QHBoxLayout" name="multiplex_layout">
+             <item>
+              <widget class="QComboBox" name="multiplex">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <item>
+                <property name="text">
+                 <string>Keep default</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>On</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Off</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Custom</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="multiplex_custom">
+               <property name="text">
+                <string>Configure</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="network">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <item>
+              <property name="text">
+               <string notr="true">tcp</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">ws</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">httpupgrade</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">http</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">grpc</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">quic</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_4">
+        <item>
+         <widget class="QDialogButtonBox" name="buttonBox">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="standardButtons">
+           <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="right_all_w" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>400</width>
+       <height>0</height>
+      </size>
+     </property>
+     <property name="toolTip">
+      <string/>
+     </property>
+     <layout class="QVBoxLayout" name="right_layout">
+      <property name="sizeConstraint">
+       <enum>QLayout::SizeConstraint::SetDefaultConstraint</enum>
+      </property>
+      <item>
+       <widget class="QGroupBox" name="network_box">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="title">
+         <string>Network Settings (%1)</string>
+        </property>
+        <layout class="QGridLayout" name="gridLayout">
+         <item row="2" column="1">
+          <widget class="MyLineEdit" name="path"/>
+         </item>
+         <item row="4" column="1">
+          <widget class="MyLineEdit" name="ws_early_data_length"/>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="path_l">
+           <property name="toolTip">
+            <string>HTTP path for ws, http and httpUpgrade; serviceName for gRPC.</string>
+           </property>
+           <property name="text">
+            <string>Path</string>
+           </property>
+           <property name="buddy">
+            <cstring>path</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="0">
+          <widget class="QLabel" name="ws_early_data_name_l">
+           <property name="text">
+            <string>EarlyData Name</string>
+           </property>
+           <property name="buddy">
+            <cstring>ws_early_data_name</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QLineEdit" name="headers"/>
+         </item>
+         <item row="1" column="1">
+          <widget class="QLineEdit" name="method"/>
+         </item>
+         <item row="0" column="0">
+          <widget class="QLabel" name="headers_l">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="toolTip">
+            <string>Space-separated key=value headers; quote keys or values with spaces.</string>
+           </property>
+           <property name="whatsThis">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Headers</string>
+           </property>
+           <property name="buddy">
+            <cstring>headers</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QLabel" name="ws_early_data_length_l">
+           <property name="text">
+            <string>EarlyData Length</string>
+           </property>
+           <property name="buddy">
+            <cstring>ws_early_data_length</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="host_l">
+           <property name="toolTip">
+            <string>Host header for ws, http and httpUpgrade.</string>
+           </property>
+           <property name="text">
+            <string>Host</string>
+           </property>
+           <property name="buddy">
+            <cstring>host</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="MyLineEdit" name="host"/>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="method_l">
+           <property name="toolTip">
+            <string>HTTP request method.</string>
+           </property>
+           <property name="text">
+            <string>Method</string>
+           </property>
+           <property name="buddy">
+            <cstring>method</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="8" column="0">
+          <widget class="QLabel" name="service_name_l">
+           <property name="text">
+            <string>Service Name</string>
+           </property>
+           <property name="buddy">
+            <cstring>service_name</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="8" column="1">
+          <widget class="MyLineEdit" name="service_name"/>
+         </item>
+         <item row="5" column="1">
+          <widget class="MyLineEdit" name="ws_early_data_name"/>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="security_box">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="title">
+         <string>TLS Security Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_2">
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout">
+           <item>
+            <widget class="QCheckBox" name="insecure">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="toolTip">
+              <string>Skip TLS certificate checks, leaving TLS as unsafe as plaintext.</string>
+             </property>
+             <property name="text">
+              <string>Allow insecure</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="Line" name="line">
+             <property name="orientation">
+              <enum>Qt::Orientation::Vertical</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_6">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="toolTip">
+              <string notr="true"/>
+             </property>
+             <property name="text">
+              <string>Certificate</string>
+             </property>
+             <property name="buddy">
+              <cstring>certificate_edit</cstring>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="certificate_edit">
+             <property name="text">
+              <string>Edit</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QGridLayout" name="_3">
+           <item row="1" column="0">
+            <widget class="QLabel" name="alpn_l">
+             <property name="toolTip">
+              <string>Comma-separated ALPN values, e.g. h2,http/1.1.</string>
+             </property>
+             <property name="text">
+              <string notr="true">ALPN</string>
+             </property>
+             <property name="buddy">
+              <cstring>alpn</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="MyLineEdit" name="sni"/>
+           </item>
+           <item row="1" column="1">
+            <widget class="MyLineEdit" name="alpn"/>
+           </item>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_5">
+             <property name="toolTip">
+              <string>Server name indication, clear text.</string>
+             </property>
+             <property name="text">
+              <string notr="true">SNI</string>
+             </property>
+             <property name="buddy">
+              <cstring>sni</cstring>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="tls_camouflage_box">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="title">
+         <string>TLS Camouflage Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_6">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <property name="sizeConstraint">
+          <enum>QLayout::SizeConstraint::SetMinimumSize</enum>
+         </property>
+         <property name="bottomMargin">
+          <number>7</number>
+         </property>
+         <item>
+          <widget class="QWidget" name="widget_2" native="true">
+           <layout class="QFormLayout" name="formLayout">
+            <property name="horizontalSpacing">
+             <number>7</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>7</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="fragment_l">
+              <property name="text">
+               <string>Fragment</string>
+              </property>
+              <property name="buddy">
+               <cstring>fragment</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="fragment">
+              <property name="toolTip">
+               <string>Handshake splits the ClientHello into TCP segments, Records into TLS records. Keep default: Preset Settings.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Keep default</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Handshake</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Off</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Records</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Handshake + Records</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="utlsFingerprint_l">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="text">
+               <string>Fingerprint</string>
+              </property>
+              <property name="buddy">
+               <cstring>utlsFingerprint</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QComboBox" name="utlsFingerprint">
+              <property name="editable">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="cipher_suites_l">
+              <property name="text">
+               <string>Cipher Suites</string>
+              </property>
+              <property name="buddy">
+               <cstring>cipher_suites</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="MyLineEdit" name="cipher_suites">
+              <property name="toolTip">
+               <string>Colon-separated TLS 1.2 cipher suites; only the "unsafe" fingerprint uses them.</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="reality_pbk_l">
+              <property name="toolTip">
+               <string>Reality public key. If not empty, turn TLS into REALITY.</string>
+              </property>
+              <property name="text">
+               <string>Reality Pbk</string>
+              </property>
+              <property name="buddy">
+               <cstring>reality_pbk</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="MyLineEdit" name="reality_pbk"/>
+            </item>
+            <item row="4" column="0">
+             <widget class="QLabel" name="reality_sid_l">
+              <property name="toolTip">
+               <string>REALITY short ID, a single value.</string>
+              </property>
+              <property name="text">
+               <string>Reality SID</string>
+              </property>
+              <property name="buddy">
+               <cstring>reality_sid</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="1">
+             <widget class="QLineEdit" name="reality_sid"/>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="xray_widget" native="true">
+     <layout class="QVBoxLayout" name="verticalLayout_5">
+      <item>
+       <widget class="QGroupBox" name="xray_security_box">
+        <property name="title">
+         <string>Security Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_8">
+         <item>
+          <widget class="QWidget" name="xray_tls_common" native="true">
+           <layout class="QGridLayout" name="gridLayout_5">
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_11">
+              <property name="text">
+               <string>SNI</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_sni</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="xray_sni"/>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_12">
+              <property name="text">
+               <string>Fingerprint</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_fp</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QComboBox" name="xray_fp"/>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="xray_tls_only" native="true">
+           <layout class="QGridLayout" name="gridLayout_6">
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_13">
+              <property name="text">
+               <string>ALPN</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_alpn</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="xray_alpn"/>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_xray_pcs">
+              <property name="text">
+               <string>Pinned Cert SHA256</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_pinned_peer_cert_sha256</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="xray_pinned_peer_cert_sha256">
+              <property name="toolTip">
+               <string>pinnedPeerCertSha256: hex SHA-256 of the peer certificate, comma-separated.</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="label_xray_vcn">
+              <property name="text">
+               <string>Verify Cert Name</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_verify_peer_cert_by_name</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLineEdit" name="xray_verify_peer_cert_by_name">
+              <property name="toolTip">
+               <string>verifyPeerCertByName: verify the certificate against this name, not the SNI.</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="label_xray_ech">
+              <property name="text">
+               <string>ECH Config List</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_ech_config_list</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QLineEdit" name="xray_ech_config_list">
+              <property name="toolTip">
+               <string>echConfigList: base64 ECHConfigList, or domain+https://dns/dns-query.</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="0">
+             <widget class="QLabel" name="label_xray_cs">
+              <property name="text">
+               <string>Cipher Suites</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_cipher_suites</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="1">
+             <widget class="QLineEdit" name="xray_cipher_suites">
+              <property name="toolTip">
+               <string>cipherSuites: colon-separated TLS 1.2 suites; needs the "unsafe" fingerprint.</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="xray_reality_box" native="true">
+           <layout class="QGridLayout" name="gridLayout_7">
+            <item row="0" column="0">
+             <widget class="QLabel" name="label_14">
+              <property name="text">
+               <string>Reality Pbk</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_reality_pbk</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="xray_reality_pbk"/>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="label_15">
+              <property name="text">
+               <string>Reality SID</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_reality_sid</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="xray_reality_sid"/>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="label_16">
+              <property name="text">
+               <string>Reality SpiderX</string>
+              </property>
+              <property name="buddy">
+               <cstring>xray_reality_spiderx</cstring>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLineEdit" name="xray_reality_spiderx"/>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="xray_network_box">
+        <property name="title">
+         <string>Network Settings</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_10">
+         <item>
+          <widget class="QScrollArea" name="xray_network_scroll">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="sizeAdjustPolicy">
+            <enum>QAbstractScrollArea::SizeAdjustPolicy::AdjustToContents</enum>
+           </property>
+           <property name="horizontalScrollBarPolicy">
+            <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::Shape::NoFrame</enum>
+           </property>
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="xray_network_scroll_contents">
+            <property name="geometry">
+             <rect>
+              <x>0</x>
+              <y>0</y>
+              <width>16</width>
+              <height>16</height>
+             </rect>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_xray_network_scroll">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QWidget" name="xray_common_box" native="true">
+               <layout class="QGridLayout" name="gridLayout_11">
+                <item row="0" column="0">
+                 <widget class="QLabel" name="xray_host_l">
+                  <property name="text">
+                   <string>Host</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_host</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="4" column="0">
+                 <widget class="QLabel" name="xray_headers_l">
+                  <property name="text">
+                   <string>Headers</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_headers</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="0" column="1">
+                 <widget class="QLineEdit" name="xray_host"/>
+                </item>
+                <item row="1" column="1">
+                 <widget class="QLineEdit" name="xray_path"/>
+                </item>
+                <item row="4" column="1">
+                 <widget class="QLineEdit" name="xray_headers"/>
+                </item>
+                <item row="1" column="0">
+                 <widget class="QLabel" name="xray_path_l">
+                  <property name="text">
+                   <string>Path</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_path</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="2" column="0">
+                 <widget class="QLabel" name="xray_ed_label">
+                  <property name="text">
+                   <string>EarlyData Length</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_ed_length</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="2" column="1">
+                 <widget class="QLineEdit" name="xray_ed_length"/>
+                </item>
+                <item row="3" column="0">
+                 <widget class="QCheckBox" name="xray_multi_mode">
+                  <property name="text">
+                   <string>Multi mode</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="5" column="0">
+                 <widget class="QLabel" name="xray_mode_l">
+                  <property name="text">
+                   <string>Mode</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_mode</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="5" column="1">
+                 <widget class="NoWheelComboBox" name="xray_mode"/>
+                </item>
+                <item row="6" column="0">
+                 <widget class="QLabel" name="xray_xhttp_extra_l">
+                  <property name="toolTip">
+                   <string>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</string>
+                  </property>
+                  <property name="text">
+                   <string>Extra</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>xray_xhttp_extra_edit</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item row="6" column="1">
+                 <widget class="QPushButton" name="xray_xhttp_extra_edit">
+                  <property name="toolTip">
+                   <string>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</string>
+                  </property>
+                  <property name="text">
+                   <string>Not set</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QWidget" name="xray_xdrive_box" native="true">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_xray_xdrive">
+                <item>
+                 <widget class="QGroupBox" name="xray_xdrive_storage_box">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Maximum">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="title">
+                   <string>Storage</string>
+                  </property>
+                  <layout class="QGridLayout" name="gridLayout_xray_xdrive_storage">
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="xray_xdrive_service_l">
+                     <property name="text">
+                      <string>Service</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_service</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="1">
+                    <widget class="NoWheelComboBox" name="xray_xdrive_service"/>
+                   </item>
+                   <item row="0" column="2">
+                    <widget class="QLabel" name="xray_xdrive_folder_l">
+                     <property name="text">
+                      <string>Folder</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_folder</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_folder"/>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="xray_xdrive_client_id_l">
+                     <property name="text">
+                      <string>Client ID</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_client_id</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_client_id"/>
+                   </item>
+                   <item row="1" column="2">
+                    <widget class="QLabel" name="xray_xdrive_client_secret_l">
+                     <property name="text">
+                      <string>Client Secret</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_client_secret</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_client_secret"/>
+                   </item>
+                   <item row="2" column="0">
+                    <widget class="QLabel" name="xray_xdrive_refresh_token_l">
+                     <property name="text">
+                      <string>Refresh Token</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_refresh_token</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="1" colspan="3">
+                    <widget class="QLineEdit" name="xray_xdrive_refresh_token"/>
+                   </item>
+                   <item row="3" column="0">
+                    <widget class="QLabel" name="xray_xdrive_s3_endpoint_l">
+                     <property name="text">
+                      <string>Endpoint</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_endpoint</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_endpoint"/>
+                   </item>
+                   <item row="3" column="2">
+                    <widget class="QLabel" name="xray_xdrive_s3_region_l">
+                     <property name="text">
+                      <string>Region</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_region</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_region"/>
+                   </item>
+                   <item row="4" column="0">
+                    <widget class="QLabel" name="xray_xdrive_s3_bucket_l">
+                     <property name="text">
+                      <string>Bucket</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_bucket</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="4" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_bucket"/>
+                   </item>
+                   <item row="4" column="2" colspan="2">
+                    <widget class="QCheckBox" name="xray_xdrive_s3_path_style">
+                     <property name="text">
+                      <string>Path-style addressing</string>
+                     </property>
+                     <property name="checked">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="5" column="0">
+                    <widget class="QLabel" name="xray_xdrive_s3_access_key_l">
+                     <property name="text">
+                      <string>Access Key ID</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_access_key</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="5" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_access_key"/>
+                   </item>
+                   <item row="5" column="2">
+                    <widget class="QLabel" name="xray_xdrive_s3_secret_key_l">
+                     <property name="text">
+                      <string>Secret Access Key</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_secret_key</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="5" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_secret_key"/>
+                   </item>
+                   <item row="6" column="0">
+                    <widget class="QLabel" name="xray_xdrive_s3_session_token_l">
+                     <property name="text">
+                      <string>Session Token</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_s3_session_token</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="6" column="1" colspan="3">
+                    <widget class="QLineEdit" name="xray_xdrive_s3_session_token"/>
+                   </item>
+                   <item row="7" column="0">
+                    <widget class="QLabel" name="xray_xdrive_secrets_l">
+                     <property name="text">
+                      <string>Secrets</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_secrets</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="7" column="1" colspan="3">
+                    <widget class="QLineEdit" name="xray_xdrive_secrets"/>
+                   </item>
+                   <item row="8" column="0">
+                    <widget class="QLabel" name="xray_xdrive_template_l">
+                     <property name="text">
+                      <string>Template</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_template_edit</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="8" column="1" colspan="3">
+                    <widget class="QPushButton" name="xray_xdrive_template_edit">
+                     <property name="text">
+                      <string>Edit</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="9" column="0">
+                    <widget class="QLabel" name="xray_xdrive_front_l">
+                     <property name="text">
+                      <string>Front Address</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_front</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="9" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_front"/>
+                   </item>
+                   <item row="9" column="2">
+                    <widget class="QLabel" name="xray_xdrive_front_port_l">
+                     <property name="text">
+                      <string>Front Port</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_front_port</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="9" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_front_port"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QGroupBox" name="xray_xdrive_tuning_box">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Maximum">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="title">
+                   <string>Tuning</string>
+                  </property>
+                  <layout class="QGridLayout" name="gridLayout_xray_xdrive_tuning">
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="xray_xdrive_segment_bytes_l">
+                     <property name="text">
+                      <string>Segment Bytes</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_segment_bytes</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_segment_bytes"/>
+                   </item>
+                   <item row="0" column="2">
+                    <widget class="QLabel" name="xray_xdrive_flush_interval_l">
+                     <property name="text">
+                      <string>Flush Interval</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_flush_interval</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_flush_interval"/>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="xray_xdrive_poll_interval_l">
+                     <property name="text">
+                      <string>Poll Interval</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_poll_interval</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_poll_interval"/>
+                   </item>
+                   <item row="1" column="2">
+                    <widget class="QLabel" name="xray_xdrive_max_poll_interval_l">
+                     <property name="text">
+                      <string>Max Poll Interval</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_max_poll_interval</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_max_poll_interval"/>
+                   </item>
+                   <item row="2" column="0">
+                    <widget class="QLabel" name="xray_xdrive_eager_window_l">
+                     <property name="text">
+                      <string>Eager Window</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_eager_window</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_eager_window"/>
+                   </item>
+                   <item row="2" column="2">
+                    <widget class="QLabel" name="xray_xdrive_hole_timeout_l">
+                     <property name="text">
+                      <string>Hole Timeout</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_hole_timeout</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_hole_timeout"/>
+                   </item>
+                   <item row="3" column="0">
+                    <widget class="QLabel" name="xray_xdrive_session_ttl_l">
+                     <property name="text">
+                      <string>Session TTL</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_session_ttl</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="1">
+                    <widget class="QLineEdit" name="xray_xdrive_session_ttl"/>
+                   </item>
+                   <item row="3" column="2">
+                    <widget class="QLabel" name="xray_xdrive_concurrency_l">
+                     <property name="text">
+                      <string>Concurrency</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_xdrive_concurrency</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="3" column="3">
+                    <widget class="QLineEdit" name="xray_xdrive_concurrency"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QWidget" name="xray_kcp_box" native="true">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_xray_kcp">
+                <item>
+                 <layout class="QGridLayout" name="gridLayout_xray_kcp">
+                  <item row="0" column="0">
+                   <widget class="QLabel" name="xray_kcp_mtu_l">
+                    <property name="text">
+                     <string>MTU</string>
+                    </property>
+                    <property name="buddy">
+                     <cstring>xray_kcp_mtu</cstring>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="QLineEdit" name="xray_kcp_mtu"/>
+                  </item>
+                  <item row="0" column="2">
+                   <widget class="QLabel" name="xray_kcp_tti_l">
+                    <property name="text">
+                     <string>TTI</string>
+                    </property>
+                    <property name="buddy">
+                     <cstring>xray_kcp_tti</cstring>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="3">
+                   <widget class="QLineEdit" name="xray_kcp_tti"/>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QGroupBox" name="xray_kcp_tuning_box">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Maximum">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="title">
+                   <string>Tuning</string>
+                  </property>
+                  <layout class="QGridLayout" name="gridLayout_xray_kcp_tuning">
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="xray_kcp_uplink_capacity_l">
+                     <property name="text">
+                      <string>Uplink Capacity</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_kcp_uplink_capacity</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="1">
+                    <widget class="QLineEdit" name="xray_kcp_uplink_capacity"/>
+                   </item>
+                   <item row="0" column="2">
+                    <widget class="QLabel" name="xray_kcp_downlink_capacity_l">
+                     <property name="text">
+                      <string>Downlink Capacity</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_kcp_downlink_capacity</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="3">
+                    <widget class="QLineEdit" name="xray_kcp_downlink_capacity"/>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="xray_kcp_cwnd_multiplier_l">
+                     <property name="text">
+                      <string>CWND Multiplier</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_kcp_cwnd_multiplier</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QLineEdit" name="xray_kcp_cwnd_multiplier"/>
+                   </item>
+                   <item row="1" column="2">
+                    <widget class="QLabel" name="xray_kcp_max_sending_window_l">
+                     <property name="text">
+                      <string>Max Sending Window</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>xray_kcp_max_sending_window</cstring>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="3">
+                    <widget class="QLineEdit" name="xray_kcp_max_sending_window"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <spacer name="verticalSpacer_xray_network">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>0</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>NoWheelComboBox</class>
+   <extends>QComboBox</extends>
+   <header>include/ui/utils/NoWheelComboBox.h</header>
+  </customwidget>
+  <customwidget>
+   <class>MyLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>include/ui/utils/MyLineEdit.h</header>
+  </customwidget>
+ </customwidgets>
+ <tabstops>
+  <tabstop>type</tabstop>
+  <tabstop>name</tabstop>
+  <tabstop>address</tabstop>
+  <tabstop>port</tabstop>
+  <tabstop>advanced_button</tabstop>
+  <tabstop>fake</tabstop>
+  <tabstop>xray_network</tabstop>
+  <tabstop>xray_security</tabstop>
+  <tabstop>xray_finalmask_edit</tabstop>
+  <tabstop>xray_mux</tabstop>
+  <tabstop>xray_mux_custom</tabstop>
+  <tabstop>network</tabstop>
+  <tabstop>security</tabstop>
+  <tabstop>multiplex</tabstop>
+  <tabstop>multiplex_custom</tabstop>
+  <tabstop>headers</tabstop>
+  <tabstop>method</tabstop>
+  <tabstop>path</tabstop>
+  <tabstop>host</tabstop>
+  <tabstop>ws_early_data_length</tabstop>
+  <tabstop>ws_early_data_name</tabstop>
+  <tabstop>service_name</tabstop>
+  <tabstop>insecure</tabstop>
+  <tabstop>certificate_edit</tabstop>
+  <tabstop>sni</tabstop>
+  <tabstop>alpn</tabstop>
+  <tabstop>fragment</tabstop>
+  <tabstop>utlsFingerprint</tabstop>
+  <tabstop>cipher_suites</tabstop>
+  <tabstop>reality_pbk</tabstop>
+  <tabstop>reality_sid</tabstop>
+  <tabstop>xray_sni</tabstop>
+  <tabstop>xray_fp</tabstop>
+  <tabstop>xray_alpn</tabstop>
+  <tabstop>xray_pinned_peer_cert_sha256</tabstop>
+  <tabstop>xray_verify_peer_cert_by_name</tabstop>
+  <tabstop>xray_ech_config_list</tabstop>
+  <tabstop>xray_cipher_suites</tabstop>
+  <tabstop>xray_reality_pbk</tabstop>
+  <tabstop>xray_reality_sid</tabstop>
+  <tabstop>xray_reality_spiderx</tabstop>
+  <tabstop>xray_network_scroll</tabstop>
+  <tabstop>xray_host</tabstop>
+  <tabstop>xray_path</tabstop>
+  <tabstop>xray_ed_length</tabstop>
+  <tabstop>xray_multi_mode</tabstop>
+  <tabstop>xray_headers</tabstop>
+  <tabstop>xray_mode</tabstop>
+  <tabstop>xray_xhttp_extra_edit</tabstop>
+  <tabstop>xray_xdrive_service</tabstop>
+  <tabstop>xray_xdrive_folder</tabstop>
+  <tabstop>xray_xdrive_client_id</tabstop>
+  <tabstop>xray_xdrive_client_secret</tabstop>
+  <tabstop>xray_xdrive_refresh_token</tabstop>
+  <tabstop>xray_xdrive_s3_endpoint</tabstop>
+  <tabstop>xray_xdrive_s3_region</tabstop>
+  <tabstop>xray_xdrive_s3_bucket</tabstop>
+  <tabstop>xray_xdrive_s3_path_style</tabstop>
+  <tabstop>xray_xdrive_s3_access_key</tabstop>
+  <tabstop>xray_xdrive_s3_secret_key</tabstop>
+  <tabstop>xray_xdrive_s3_session_token</tabstop>
+  <tabstop>xray_xdrive_secrets</tabstop>
+  <tabstop>xray_xdrive_template_edit</tabstop>
+  <tabstop>xray_xdrive_front</tabstop>
+  <tabstop>xray_xdrive_front_port</tabstop>
+  <tabstop>xray_xdrive_segment_bytes</tabstop>
+  <tabstop>xray_xdrive_flush_interval</tabstop>
+  <tabstop>xray_xdrive_poll_interval</tabstop>
+  <tabstop>xray_xdrive_max_poll_interval</tabstop>
+  <tabstop>xray_xdrive_eager_window</tabstop>
+  <tabstop>xray_xdrive_hole_timeout</tabstop>
+  <tabstop>xray_xdrive_session_ttl</tabstop>
+  <tabstop>xray_xdrive_concurrency</tabstop>
+  <tabstop>xray_kcp_mtu</tabstop>
+  <tabstop>xray_kcp_tti</tabstop>
+  <tabstop>xray_kcp_uplink_capacity</tabstop>
+  <tabstop>xray_kcp_downlink_capacity</tabstop>
+  <tabstop>xray_kcp_cwnd_multiplier</tabstop>
+  <tabstop>xray_kcp_max_sending_window</tabstop>
+ </tabstops>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>buttonBox</sender>
+   <signal>accepted()</signal>
+   <receiver>DialogEditProfile</receiver>
+   <slot>accept()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>151</x>
+     <y>500</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>299</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>buttonBox</sender>
+   <signal>rejected()</signal>
+   <receiver>DialogEditProfile</receiver>
+   <slot>reject()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>151</x>
+     <y>500</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>299</x>
+     <y>299</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>

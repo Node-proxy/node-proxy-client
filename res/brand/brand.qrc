@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/brand">
+        <file>logo-on-light.svg</file>
+        <file>logo-on-dark.svg</file>
+        <file>mark-gradient.svg</file>
+        <file>mark-gradient@3x.png</file>
+    </qresource>
+</RCC>
