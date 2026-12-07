@@ -85,6 +85,9 @@ public:
 private:
     void reload();
 
+    // Asks where to save, writes the support report there and shows it in the file manager.
+    void saveSupportReport();
+
     ShellController *m_controller;
     ShellToggle *m_autoStart = nullptr;
     ShellToggle *m_autoConnect = nullptr;

@@ -73,10 +73,11 @@ namespace Sys {
 
         // UI thread. The user's explicit "Disconnect" in the GUI (StopOptions::userDisconnect): the Windows guard service lifts
         // its block (RELEASE) until the next start; always sent, whatever state was cached. Nothing else lifts it: not an API or
-        // automatic stop, not exit, not a crash, not shutdown(). A no-op elsewhere and with the legacy --guard process.
+        // automatic stop, not exit, not a crash, not shutdown(). A --guard process is closed until the next start.
         void releaseByUser();
 
-        // UI thread, before every start: re-arms the Windows guard service after releaseByUser() (the state turns Arming).
+        // UI thread, before every start: re-arms the Windows guard service after releaseByUser(), or starts the --guard process
+        // the first time and after releaseByUser() (the state turns Arming).
         void armForStart();
 
         // Worker threads only, after the bootstrap and before the build: blocks until the Windows guard service has replaced its
@@ -167,6 +168,8 @@ namespace Sys {
         std::atomic<bool> identityUnsupported_ = false;
         QString identityDetail_;
         bool overridden_ = false;
+        // The --guard process blocks only from a start until the user's Disconnect: none at launch, none after Disconnect.
+        bool processReleased_ = true;
         GuardProcess *active_ = nullptr;
         GuardProcess *pending_ = nullptr;
         QString failureCode_;

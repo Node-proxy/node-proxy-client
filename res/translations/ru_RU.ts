@@ -18181,6 +18181,18 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Откройте программу и нажмите кнопку, чтобы отключиться: блокировка снимется.</translation>
     </message>
     <message>
+        <source>Support</source>
+        <translation>Поддержка</translation>
+    </message>
+    <message>
+        <source>Something does not work? Save a report and send it to support.</source>
+        <translation>Что-то не работает? Сохраните отчёт и отправьте его в поддержку.</translation>
+    </message>
+    <message>
+        <source>Save report</source>
+        <translation>Сохранить отчёт</translation>
+    </message>
+    <message>
         <source>For experienced users</source>
         <translation>Для опытных пользователей</translation>
     </message>
@@ -18191,6 +18203,18 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Open the classic view</source>
         <translation>Открыть классический вид</translation>
+    </message>
+    <message>
+        <source>NodeProxyClient-report</source>
+        <translation>NodeProxyClient-отчёт</translation>
+    </message>
+    <message>
+        <source>Zip archive (*.zip)</source>
+        <translation>Архив zip (*.zip)</translation>
+    </message>
+    <message>
+        <source>Could not save the report: %1</source>
+        <translation>Не удалось сохранить отчёт: %1</translation>
     </message>
     <message>
         <source>Your proxy supports UDP: you can turn this on for games and calls.</source>

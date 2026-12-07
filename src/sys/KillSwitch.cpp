@@ -320,6 +320,14 @@ namespace Sys {
             settle();
             return;
         }
+        if (processReleased_) {
+            // No start since launch or since the user's Disconnect: the internet stays open until armForStart().
+            closeGuard(std::exchange(pending_, nullptr));
+            closeGuard(std::exchange(active_, nullptr));
+            if (state() != State::Disabled) setState(State::Disabled);
+            settle();
+            return;
+        }
         if (overridden_) {
             closeGuard(std::exchange(pending_, nullptr));
             closeGuard(std::exchange(active_, nullptr));
@@ -694,8 +702,15 @@ namespace Sys {
     }
 
     void KillSwitch::releaseByUser() {
+        if (shutdown_) return;
 #ifdef Q_OS_WIN
-        if (shutdown_ || backend_ != Backend::Service) return;
+        if (backend_ != Backend::Service) {
+#endif
+            processReleased_ = true;
+            apply();
+            return;
+#ifdef Q_OS_WIN
+        }
         // Never skipped on a cached released_: the service may have been armed again since (another session, a restart), and
         // the user's Disconnect must lift whatever it holds now.
         serviceRelease(QStringLiteral("the user disconnected"));
@@ -705,8 +720,16 @@ namespace Sys {
     }
 
     void KillSwitch::armForStart() {
+        if (shutdown_) return;
 #ifdef Q_OS_WIN
-        if (shutdown_ || backend_ != Backend::Service || !released_) return;
+        if (backend_ != Backend::Service) {
+#endif
+            if (!std::exchange(processReleased_, false)) return;
+            apply();
+            return;
+#ifdef Q_OS_WIN
+        }
+        if (!released_) return;
         if (!Enabled() || overridden_) return;
         // A STATUS still in flight must not report the old, released state over this arm.
         ++serviceGeneration_;

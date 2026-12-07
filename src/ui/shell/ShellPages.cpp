@@ -1,13 +1,18 @@
 #include "include/ui/shell/ShellPages.h"
 
+#include <QApplication>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDesktopServices>
+#include <QDir>
+#include <QFileDialog>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QStandardPaths>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -19,11 +24,13 @@
 #include "include/global/Brand.hpp"
 #include "include/global/Configs.hpp"
 #include "include/sys/AutoRun.hpp"
+#include "include/sys/CoreDiagnostics.hpp"
 #include "include/sys/KillSwitch.hpp"
 #include "include/ui/shell/ShellConnectPanel.h"
 #include "include/ui/shell/ShellController.h"
 #include "include/ui/shell/ShellDialogs.h"
 #include "include/ui/shell/ShellLists.h"
+#include "include/ui/shell/ShellSupportReport.h"
 #include "include/ui/shell/ShellWidgets.h"
 #include "include/ui/utils/GuiUtils.hpp"
 
@@ -488,6 +495,29 @@ ShellSettingsPage::ShellSettingsPage(ShellController *controller, QWidget *paren
     }
     layout->addWidget(help);
 
+    // Support: the logs in one zip, secrets taken out.
+    auto *support = shellPageCard(content);
+    {
+        auto *cardLayout = static_cast<QVBoxLayout *>(support->layout());
+        auto *row = new QHBoxLayout;
+        row->setSpacing(12);
+        auto *texts = new QVBoxLayout;
+        texts->setSpacing(2);
+        texts->addWidget(shellCardTitle(tr("Support"), support));
+        auto *body = new QLabel(tr("Something does not work? Save a report and send it to support."), support);
+        body->setWordWrap(true);
+        ShellSetRole(body, "secondary");
+        texts->addWidget(body);
+        row->addLayout(texts, 1);
+        auto *save = new QPushButton(tr("Save report"), support);
+        ShellNoFocus(save);
+        save->setCursor(Qt::PointingHandCursor);
+        connect(save, &QPushButton::clicked, this, &ShellSettingsPage::saveSupportReport);
+        row->addWidget(save, 0, Qt::AlignVCenter);
+        cardLayout->addLayout(row);
+    }
+    layout->addWidget(support);
+
     // Advanced.
     auto *advanced = shellPageCard(content);
     {
@@ -514,6 +544,24 @@ ShellSettingsPage::ShellSettingsPage(ShellController *controller, QWidget *paren
     connect(controller, &ShellController::listsChanged, this, &ShellSettingsPage::reload);
     connect(controller, &ShellController::stateChanged, this, &ShellSettingsPage::reload);
     setShellPalette(ShellPalette::current());
+}
+
+void ShellSettingsPage::saveSupportReport() {
+    const QString name = tr("NodeProxyClient-report") + QDateTime::currentDateTime().toString(QStringLiteral("-yyyy-MM-dd-HHmm")) +
+                         QStringLiteral(".zip");
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    const QString path = QFileDialog::getSaveFileName(window(), tr("Save report"), QDir(folder).absoluteFilePath(name),
+                                                      tr("Zip archive (*.zip)"));
+    if (path.isEmpty()) return;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    QString error;
+    const bool saved = ShellSupportReport::Write(path, &error);
+    QApplication::restoreOverrideCursor();
+    if (!saved) {
+        ShellAlert(window(), tr("Save report"), tr("Could not save the report: %1").arg(error));
+        return;
+    }
+    Sys::CoreDiagnostics::showInFolder(path);
 }
 
 void ShellSettingsPage::setShellPalette(const ShellPalette &palette) {

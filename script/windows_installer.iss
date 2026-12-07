@@ -81,7 +81,7 @@ Type: files; Name: "{app}\updater.old"
 ; An all-users install sits in Program Files, where only administrators write, so the kill switch's guard service can run
 ; from it. A per-user install gets the service from the core elevation grant instead (its protected copy in Program Files).
 Filename: "{app}\{#CoreExe}.exe"; Parameters: "--install-guard-service"; StatusMsg: "Installing the kill switch service..."; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode
-Filename: "{app}\{#AppExe}.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#AppExe}.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 
 [UninstallRun]
 ; Removes this user's elevated-core task and protected ThroneCore copy; asks for UAC only when there is one. The guard service

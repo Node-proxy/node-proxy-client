@@ -758,6 +758,8 @@ set(PROJECT_SOURCES
         src/ui/shell/ShellPages.cpp
         include/ui/shell/ShellLists.h
         src/ui/shell/ShellLists.cpp
+        include/ui/shell/ShellSupportReport.h
+        src/ui/shell/ShellSupportReport.cpp
         include/ui/shell/NodeShellWindow.h
         src/ui/shell/NodeShellWindow.cpp
         res/brand/brand.qrc
