@@ -330,6 +330,94 @@ bool ShellController::setRouteMode(RouteMode mode, QString *error) {
     return true;
 }
 
+QList<ShellController::ChainNode> ShellController::chainNodes() const {
+    const RouteMode mode = routeMode();
+    const int landing = landingProxy() != nullptr ? landingProxyId() : -1;
+    QList<ChainNode> nodes;
+    if (mode == RouteMode::ProxyOnly) {
+        nodes.append({NodeKind::Proxy, landing});
+        return nodes;
+    }
+    int first = selectedVpn();
+    if (first < 0) {
+        const auto servers = vpnProfiles();
+        if (!servers.isEmpty()) first = servers.first()->id;
+    }
+    nodes.append({NodeKind::Vpn, first});
+    const auto extras = Configs::SecureParseHopIds(Configs::dataManager->settingsRepo->secure_extra_vpn_ids).value_or(QList<int>{});
+    for (const int id : extras) {
+        const auto profile = Configs::dataManager->profilesRepo->GetProfile(id);
+        const bool valid = profile != nullptr && profile->outbound != nullptr && isVpnType(profile->type);
+        nodes.append({NodeKind::Vpn, valid ? id : -1});
+    }
+    if (mode == RouteMode::Chain) nodes.append({NodeKind::Proxy, landing});
+    return nodes;
+}
+
+bool ShellController::chainNodesValid(const QList<ChainNode> &nodes) {
+    if (nodes.isEmpty() || nodes.size() > kMaxChainNodes) return false;
+    QSet<int> seen;
+    for (int i = 0; i < nodes.size(); ++i) {
+        const auto &node = nodes.at(i);
+        if (node.profileId < 0 || seen.contains(node.profileId)) return false;
+        if (node.kind == NodeKind::Proxy && i != nodes.size() - 1) return false;
+        seen.insert(node.profileId);
+    }
+    return true;
+}
+
+QSet<int> ShellController::chainProfilesExcept(int index) const {
+    QSet<int> ids;
+    const auto nodes = chainNodes();
+    for (int i = 0; i < nodes.size(); ++i) {
+        if (i != index && nodes.at(i).profileId >= 0) ids.insert(nodes.at(i).profileId);
+    }
+    return ids;
+}
+
+bool ShellController::setChainNodes(const QList<ChainNode> &nodes, QString *error) {
+    if (!chainNodesValid(nodes)) {
+        if (error != nullptr) *error = tr("This chain is not possible: up to three nodes, and a proxy only at the end.");
+        return false;
+    }
+    const bool hasProxy = nodes.last().kind == NodeKind::Proxy;
+    RouteMode mode = RouteMode::VpnOnly;
+    if (hasProxy) mode = nodes.size() == 1 ? RouteMode::ProxyOnly : RouteMode::Chain;
+    QStringList extras;
+    for (int i = 1; i < nodes.size(); ++i) {
+        if (nodes.at(i).kind == NodeKind::Vpn) extras << QString::number(nodes.at(i).profileId);
+    }
+    const int landing = hasProxy ? nodes.last().profileId : -1;
+    const auto before = status();
+    const bool connected = before == Status::Protected || before == Status::Connecting;
+    Engine::SettingsService::ApplyResult result;
+    const auto refusal = Engine::SettingsService::Update(
+        [mode, landing, extras](Configs::SettingsValues &values) {
+            values.secure_route_mode = static_cast<int>(mode);
+            if (landing >= 0) values.secure_landing_proxy_id = landing;
+            values.secure_extra_vpn_ids = extras.join(QLatin1Char(','));
+        },
+        {.interactive = true}, &result);
+    if (refusal) {
+        if (error != nullptr) *error = SettingsApplyErrorText(*refusal);
+        emit stateChanged();
+        return false;
+    }
+    if (nodes.first().kind == NodeKind::Vpn) m_selectedVpn = nodes.first().profileId;
+    if (connected) {
+        // Move the running connection onto the new chain; the kill switch stays on throughout.
+        const int target = nodes.first().profileId;
+        const auto profile = running();
+        if (profile == nullptr || profile->id != target) {
+            startProfile(target);
+        } else if (result.restartNeeded) {
+            applyPendingRestart();
+        }
+    }
+    emit stateChanged();
+    return true;
+}
+
 int ShellController::landingProxyId() const {
     return Configs::dataManager->settingsRepo->secure_landing_proxy_id;
 }
@@ -553,11 +641,13 @@ std::optional<Engine::LiveRates> ShellController::liveRates() const {
 }
 
 ShellController::ConnectBlocker ShellController::connectSelected() {
-    const RouteMode mode = routeMode();
-    if (mode != RouteMode::VpnOnly && landingProxy() == nullptr) return ConnectBlocker::NeedProxy;
-    const int target = targetProfileFor(mode);
-    if (target < 0) return mode == RouteMode::ProxyOnly ? ConnectBlocker::NeedProxy : ConnectBlocker::NeedVpn;
-    return startProfile(target);
+    // Every node needs its server or proxy; the connection starts the first node, the build adds the others.
+    const auto nodes = chainNodes();
+    for (const auto &node : nodes) {
+        if (node.profileId < 0) return node.kind == NodeKind::Proxy ? ConnectBlocker::NeedProxy : ConnectBlocker::NeedVpn;
+    }
+    if (nodes.first().kind == NodeKind::Vpn) m_selectedVpn = nodes.first().profileId;
+    return startProfile(nodes.first().profileId);
 }
 
 ShellController::ConnectBlocker ShellController::startProfile(int profileId) {

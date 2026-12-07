@@ -198,6 +198,8 @@ namespace Configs {
                 }
                 if (const auto group = dataManager->groupsRepo->GetGroup(ctx.ent->gid); group != nullptr && group->front_proxy_id >= 0)
                     vpnHopIDs << group->front_proxy_id;
+                // Extra VPN nodes after the started one are checked as strictly.
+                vpnHopIDs << SecureExtraVpnIds(ctx.ent);
                 for (const int hopID : vpnHopIDs) {
                     const auto hop = getProfile(hopID);
                     if (hop == nullptr || hop->outbound == nullptr) {
@@ -250,6 +252,7 @@ namespace Configs {
             }
             if (const auto group = dataManager->groupsRepo->GetGroup(ctx.ent->gid); group != nullptr && group->front_proxy_id >= 0)
                 hopIDs << group->front_proxy_id;
+            if (!proxyOnly) hopIDs << SecureExtraVpnIds(ctx.ent);
             if (usesXrayCore(landing)) ctx.proxyUsesXray = true;
             for (const int hopID : hopIDs) {
                 if (hopID == landingID) {

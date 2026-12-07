@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QSet>
 #include <QString>
 
 class QLabel;
@@ -100,12 +101,24 @@ void ShellAlert(QWidget *parent, const QString &title, const QString &text);
 bool ShellConfirm(QWidget *parent, const QString &title, const QString &text, const QString &yesText, bool destructive = false,
                   bool *dontAskAgain = nullptr);
 
+// A copy without the guard service (portable), first start only, after the translator is loaded: asks whether to block the
+// internet when the VPN or the proxy stops working, and saves the answer (kill_switch, kill_switch_asked).
+void ShellAskKillSwitchIfNeeded();
+
 // Chooses the VPN server (and adds, tests, updates).
 class ShellServerPickerDialog : public QDialog {
     Q_OBJECT
 
 public:
     explicit ShellServerPickerDialog(ShellController *controller, QWidget *parent = nullptr);
+
+    // For one node of the chain: nothing is selected; chosenId() has the answer after accept.
+    ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent);
+
+    int chosenId() const { return m_chosen; }
+
+private:
+    int m_chosen = -1;
 };
 
 // Chooses the proxy in use (and adds, edits, deletes, checks UDP).
@@ -114,6 +127,14 @@ class ShellProxyPickerDialog : public QDialog {
 
 public:
     explicit ShellProxyPickerDialog(ShellController *controller, QWidget *parent = nullptr);
+
+    // For the proxy node of the chain: chosenId() has the answer after accept.
+    ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent);
+
+    int chosenId() const { return m_chosen; }
+
+private:
+    int m_chosen = -1;
 };
 
 // The language question of the very first start, before the translator is loaded.

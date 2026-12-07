@@ -195,6 +195,8 @@ int main(int argc, char* argv[]) {
     // ...and shows the window that first time, even though the app normally starts in the tray.
     if (ShellLanguageDialog::AskIfNeeded()) Configs::dataManager->settingsRepo->flag_tray = false;
     GuiStartup::LoadTranslator();
+    // A portable copy asks once whether to block the internet when the chain fails (before the kill switch first applies).
+    ShellAskKillSwitchIfNeeded();
 
     // Must follow the single-instance check: opening the log earlier truncates the running instance's file and fakes a crash marker.
     Engine::Bootstrap::StartLogging(dataDir);

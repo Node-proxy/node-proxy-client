@@ -456,6 +456,11 @@ namespace Configs {
                         entIDs.prepend(dataManager->settingsRepo->secure_landing_proxy_id);
                 }
                 else if (group->landing_proxy_id >= 0) entIDs.prepend(group->landing_proxy_id);
+                // Extra VPN nodes sit between the started VPN and the landing proxy: the exit side comes first here.
+                if (ctx.secure) {
+                    const auto extras = SecureExtraVpnIds(ctx.ent);
+                    std::copy(extras.crbegin(), extras.crend(), std::back_inserter(entIDs));
+                }
                 if (ctx.ent->type == "chain")
                 {
                     auto chain = ctx.ent->Chain();

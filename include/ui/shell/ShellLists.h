@@ -4,6 +4,7 @@
 #include <QList>
 #include <QListWidget>
 #include <QString>
+#include <QSet>
 #include <QWidget>
 
 #include "include/ui/shell/ShellTheme.h"
@@ -103,6 +104,10 @@ public:
 
     void reload();
 
+    // For one node of the chain: marks currentId, keeps the other nodes' servers out, and only reports the choice
+    // (serverChosen) instead of selecting the server itself.
+    void setPickMode(int currentId, const QSet<int> &excluded);
+
 signals:
     void serverChosen(int profileId);
 
@@ -133,6 +138,9 @@ private:
     QLabel *m_note = nullptr;
     bool m_testing = false;
     bool m_updating = false;
+    bool m_pickMode = false;
+    int m_pickCurrent = -1;
+    QSet<int> m_pickExcluded;
 };
 
 // HTTP/SOCKS5 proxies: the one in use is checked; a click makes a proxy the one in use. Add, edit, delete, check UDP.
@@ -145,6 +153,9 @@ public:
     void setShellPalette(const ShellPalette &palette);
 
     void reload();
+
+    // For the proxy node of the chain: marks currentId and only reports the choice (proxyChosen).
+    void setPickMode(int currentId);
 
 signals:
     void proxyChosen(int profileId);
@@ -170,4 +181,6 @@ private:
     ShellItemList *m_list = nullptr;
     QWidget *m_empty = nullptr;
     QLabel *m_note = nullptr;
+    bool m_pickMode = false;
+    int m_pickCurrent = -1;
 };

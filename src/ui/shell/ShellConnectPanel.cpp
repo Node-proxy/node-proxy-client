@@ -1,14 +1,25 @@
 #include "include/ui/shell/ShellConnectPanel.h"
 
+#include <QApplication>
+#include <QCursor>
 #include <QDesktopServices>
+#include <QDrag>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
+#include <QMimeData>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QTimer>
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#include <functional>
 
 #include "include/database/ProfilesRepo.h"
 #include "include/database/entities/Profile.h"
@@ -52,6 +63,8 @@ namespace {
         return button;
     }
 
+    const QString kShellNodeMime = QStringLiteral("application/x-nodeproxy-node");
+
     QString shellHostOnly(const QString &address) {
         if (address.startsWith(QLatin1Char('['))) {
             const auto end = address.indexOf(QLatin1Char(']'));
@@ -62,6 +75,65 @@ namespace {
     }
 } // namespace
 
+// The card holding the chain's nodes: takes a dragged VPN node and shows where it would land.
+class ShellNodeCard : public QFrame {
+public:
+    explicit ShellNodeCard(QWidget *parent) : QFrame(parent) {
+        setAcceptDrops(true);
+        m_marker = new QFrame(this);
+        ShellSetRole(m_marker, "accent");
+        m_marker->setFixedHeight(2);
+        m_marker->hide();
+    }
+
+    // Rows in order and how many of them (from the top) a VPN may be dropped among: the proxy stays last.
+    QList<QWidget *> rows;
+    int movable = 0;
+    std::function<void(int from, int to)> onMove;
+
+protected:
+    void dragEnterEvent(QDragEnterEvent *event) override {
+        if (event->mimeData()->hasFormat(kShellNodeMime)) event->acceptProposedAction();
+    }
+
+    void dragMoveEvent(QDragMoveEvent *event) override {
+        if (!event->mimeData()->hasFormat(kShellNodeMime)) return;
+        const int to = targetIndex(event->position().toPoint().y());
+        const int y = to < rows.size() ? rows.at(to)->geometry().top() : rows.isEmpty() ? 0 : rows.last()->geometry().bottom();
+        m_marker->setGeometry(14, qMax(0, y - 1), width() - 28, 2);
+        m_marker->show();
+        m_marker->raise();
+        event->acceptProposedAction();
+    }
+
+    void dragLeaveEvent(QDragLeaveEvent *event) override {
+        m_marker->hide();
+        QFrame::dragLeaveEvent(event);
+    }
+
+    void dropEvent(QDropEvent *event) override {
+        m_marker->hide();
+        if (!event->mimeData()->hasFormat(kShellNodeMime)) return;
+        const int from = event->mimeData()->data(kShellNodeMime).toInt();
+        int to = targetIndex(event->position().toPoint().y());
+        if (to > from) --to;
+        event->acceptProposedAction();
+        if (to != from && onMove) onMove(from, to);
+    }
+
+private:
+    // The gap the pointer is nearest to, among the movable rows.
+    int targetIndex(int y) const {
+        int index = 0;
+        for (int i = 0; i < movable && i < rows.size(); ++i) {
+            if (y > rows.at(i)->geometry().center().y()) index = i + 1;
+        }
+        return index;
+    }
+
+    QFrame *m_marker = nullptr;
+};
+
 ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *parent)
     : QWidget(parent), m_controller(controller), m_palette(ShellPalette::current()) {
     setObjectName(QStringLiteral("ShellPage"));
@@ -69,28 +141,21 @@ ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *paren
     layout->setContentsMargins(12, 12, 12, 12);
     layout->setSpacing(6);
 
-    // Settings, route mode, expanded view.
+    // Settings and expanded view.
     auto *topRow = new QHBoxLayout;
     topRow->setSpacing(6);
     m_settingsButton = shellCornerButton(this);
     m_settingsButton->setToolTip(tr("Settings"));
     m_settingsButton->setAccessibleName(tr("Settings"));
     connect(m_settingsButton, &QToolButton::clicked, this, &ShellConnectPanel::settingsRequested);
-    m_mode = new ShellSegmented({tr("VPN + proxy"), tr("VPN only"), tr("Proxy only")}, this);
-    connect(m_mode, &ShellSegmented::activated, this, &ShellConnectPanel::onModeChosen);
     m_expandButton = shellCornerButton(this);
     m_expandButton->setToolTip(tr("Expanded view"));
     m_expandButton->setAccessibleName(tr("Expanded view"));
     connect(m_expandButton, &QToolButton::clicked, this, &ShellConnectPanel::expandRequested);
     topRow->addWidget(m_settingsButton);
-    topRow->addWidget(m_mode, 1);
+    topRow->addStretch(1);
     topRow->addWidget(m_expandButton);
     layout->addLayout(topRow);
-    // A dark amber on a frosted pill: plain orange is hard to read on the light gradient.
-    m_modeNote = shellPanelLabel(this, 12, true, "notice");
-    layout->addWidget(m_modeNote);
-    // The button sits a little lower, in the room the old status explanation took.
-    layout->addSpacing(12);
 
     // Button and status.
     m_button = new ShellConnectButton(150, this);
@@ -140,14 +205,9 @@ ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *paren
 
     m_chain = new ShellChainView(this);
     connect(m_chain, &ShellChainView::nodeClicked, this, [this](int index) {
-        // Nodes: You, [VPN], [Proxy], Internet.
-        const auto mode = m_controller->routeMode();
-        const bool hasVpn = mode != ShellController::RouteMode::ProxyOnly;
-        if (hasVpn && index == 1) {
-            openServerPicker();
-        } else if (mode != ShellController::RouteMode::VpnOnly && index == (hasVpn ? 2 : 1)) {
-            openProxyPicker();
-        }
+        // Nodes: You, the chain's nodes, Internet.
+        const auto nodes = m_controller->chainNodes();
+        if (index >= 1 && index <= nodes.size()) pickNode(index - 1, nodes.at(index - 1).kind == ShellController::NodeKind::Proxy, false);
     });
     layout->addWidget(m_chain);
 
@@ -184,42 +244,21 @@ ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *paren
     layout->addWidget(m_metrics);
     connect(m_controller, &ShellController::tick, this, &ShellConnectPanel::refreshMetrics);
 
-    // VPN server and proxy: one card, a row each.
-    m_hops = new QFrame(this);
-    ShellSetRole(m_hops, "card");
-    auto *hopsLayout = new QVBoxLayout(m_hops);
-    hopsLayout->setContentsMargins(0, 2, 0, 2);
-    hopsLayout->setSpacing(0);
-    m_vpnRow = new ShellRowCard(m_hops);
-    m_vpnRow->setFlat(true);
-    connect(m_vpnRow, &QAbstractButton::clicked, this, [this] {
-        if (ShellController::vpnProfiles().isEmpty()) {
-            openAddVpnDialog();
-        } else {
-            openServerPicker();
-        }
-    });
-    hopsLayout->addWidget(m_vpnRow);
-    m_hopsDivider = new QFrame(m_hops);
-    ShellSetRole(m_hopsDivider, "divider");
-    m_hopsDivider->setFixedHeight(1);
-    {
-        auto *dividerRow = new QHBoxLayout;
-        dividerRow->setContentsMargins(14, 0, 14, 0);
-        dividerRow->addWidget(m_hopsDivider);
-        hopsLayout->addLayout(dividerRow);
-    }
-    m_proxyRow = new ShellRowCard(m_hops);
-    m_proxyRow->setFlat(true);
-    connect(m_proxyRow, &QAbstractButton::clicked, this, [this] {
-        if (ShellController::proxyProfiles().isEmpty()) {
-            openProxyDialog(-1);
-        } else {
-            openProxyPicker();
-        }
-    });
-    hopsLayout->addWidget(m_proxyRow);
-    layout->addWidget(m_hops);
+    // The chain's nodes: one card, a row each, "Add node" under it.
+    m_nodes = new ShellNodeCard(this);
+    ShellSetRole(m_nodes, "card");
+    auto *nodesLayout = new QVBoxLayout(m_nodes);
+    nodesLayout->setContentsMargins(0, 2, 0, 2);
+    nodesLayout->setSpacing(0);
+    m_nodes->onMove = [this](int from, int to) { moveNode(from, to); };
+    layout->addWidget(m_nodes);
+    m_addNode = shellPanelLink(tr("+ Add node"), this);
+    connect(m_addNode, &QPushButton::clicked, this, &ShellConnectPanel::openAddNodeMenu);
+    auto *addRow = new QHBoxLayout;
+    addRow->addStretch(1);
+    addRow->addWidget(m_addNode);
+    addRow->addStretch(1);
+    layout->addLayout(addRow);
 
     // Node Proxy banner.
     m_banner = new QFrame(this);
@@ -248,17 +287,14 @@ ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *paren
     connect(m_controller, &ShellController::listsChanged, this, &ShellConnectPanel::refreshState);
 
     setShellPalette(m_palette);
-    m_mode->setCurrentIndex(static_cast<int>(m_controller->routeMode()), false);
     refreshState();
 }
 
 void ShellConnectPanel::setShellPalette(const ShellPalette &palette) {
     m_palette = palette;
-    m_mode->setShellPalette(palette);
     m_button->setShellPalette(palette);
     m_chain->setShellPalette(palette);
-    m_vpnRow->setShellPalette(palette);
-    m_proxyRow->setShellPalette(palette);
+    for (auto *row : m_nodeRows) row->setShellPalette(palette);
     m_settingsButton->setIcon(ShellGlyphIcon(ShellGlyph::Settings, palette.text, palette.brand, 20));
     m_expandButton->setIcon(ShellGlyphIcon(ShellGlyph::Menu, palette.text, palette.brand, 20));
     refreshState();
@@ -342,25 +378,251 @@ void ShellConnectPanel::onConnectClicked() {
         }
         return;
     }
-    switch (m_controller->toggleConnection()) {
-        case ShellController::ConnectBlocker::NeedProxy:
-            openProxyDialog(-1);
-            break;
-        case ShellController::ConnectBlocker::NeedVpn:
-            openAddVpnDialog();
-            break;
-        case ShellController::ConnectBlocker::None:
-            break;
+    if (m_controller->toggleConnection() == ShellController::ConnectBlocker::None) return;
+    // A node without its server or proxy: choose it now.
+    const auto nodes = m_controller->chainNodes();
+    bool empty = true;
+    for (const auto &node : nodes) empty = empty && node.profileId < 0;
+    if (empty) {
+        openFirstNodeMenu();
+        return;
+    }
+    for (int i = 0; i < nodes.size(); ++i) {
+        if (nodes.at(i).profileId < 0) {
+            pickNode(i, nodes.at(i).kind == ShellController::NodeKind::Proxy, false);
+            return;
+        }
     }
 }
 
-void ShellConnectPanel::onModeChosen(int index) {
-    QString error;
-    if (!m_controller->setRouteMode(static_cast<ShellController::RouteMode>(index), &error) && !error.isEmpty()) {
-        ShellAlert(window(), tr("Could not switch the mode"), error);
+void ShellConnectPanel::openFirstNodeMenu() {
+    QMenu menu(this);
+    menu.addAction(tr("VPN server"), this, [this] { pickNode(0, false, false); });
+    menu.addAction(tr("Proxy"), this, [this] { pickNode(0, true, false); });
+    menu.exec(QCursor::pos());
+}
+
+void ShellConnectPanel::openNodeMenu(int index) {
+    const auto nodes = m_controller->chainNodes();
+    if (index < 0 || index >= nodes.size()) return;
+    const bool proxy = nodes.at(index).kind == ShellController::NodeKind::Proxy;
+    QMenu menu(this);
+    menu.addAction(proxy ? tr("Choose a proxy") : tr("Choose a VPN server"), this, [this, index, proxy] { pickNode(index, proxy, false); });
+    if (nodes.size() > 1) {
+        menu.addAction(tr("Remove node"), this, [this, index] {
+            auto chain = m_controller->chainNodes();
+            if (index >= chain.size()) return;
+            chain.removeAt(index);
+            chain.removeIf([](const ShellController::ChainNode &node) { return node.profileId < 0; });
+            if (chain.isEmpty()) return;
+            QString error;
+            if (!m_controller->setChainNodes(chain, &error)) ShellAlert(window(), tr("Remove node"), error);
+        });
     }
-    m_mode->setCurrentIndex(static_cast<int>(m_controller->routeMode()));
-    refreshState();
+    menu.exec(QCursor::pos());
+}
+
+void ShellConnectPanel::openAddNodeMenu() {
+    const auto nodes = m_controller->chainNodes();
+    if (nodes.size() >= ShellController::kMaxChainNodes) return;
+    const bool hasProxy = nodes.last().kind == ShellController::NodeKind::Proxy;
+    QMenu menu(this);
+    // A VPN goes in front of the proxy; a proxy only at the end, and only one.
+    menu.addAction(tr("VPN server"), this, [this, hasProxy] {
+        const int count = m_controller->chainNodes().size();
+        pickNode(hasProxy ? count - 1 : count, false, true);
+    });
+    auto *proxy = menu.addAction(tr("Proxy"), this, [this] { pickNode(m_controller->chainNodes().size(), true, true); });
+    proxy->setEnabled(!hasProxy);
+    menu.exec(QCursor::pos());
+}
+
+void ShellConnectPanel::pickNode(int index, bool proxy, bool insert) {
+    auto nodes = m_controller->chainNodes();
+    // The empty chain: its first choice is the whole chain.
+    bool empty = true;
+    for (const auto &node : nodes) empty = empty && node.profileId < 0;
+    if (empty) {
+        nodes.clear();
+        index = 0;
+        insert = true;
+    }
+    const int current = !insert && index < nodes.size() ? nodes.at(index).profileId : -1;
+    int chosen = -1;
+    if (proxy) {
+        ShellProxyPickerDialog dialog(m_controller, current, window());
+        if (dialog.exec() != QDialog::Accepted) return;
+        chosen = dialog.chosenId();
+    } else {
+        QSet<int> excluded;
+        for (int i = 0; i < nodes.size(); ++i) {
+            if ((insert || i != index) && nodes.at(i).profileId >= 0) excluded.insert(nodes.at(i).profileId);
+        }
+        ShellServerPickerDialog dialog(m_controller, current, excluded, window());
+        if (dialog.exec() != QDialog::Accepted) return;
+        chosen = dialog.chosenId();
+    }
+    if (chosen < 0) return;
+    const ShellController::ChainNode node{proxy ? ShellController::NodeKind::Proxy : ShellController::NodeKind::Vpn, chosen};
+    if (insert) {
+        nodes.insert(qBound(0, index, int(nodes.size())), node);
+    } else if (index < nodes.size()) {
+        nodes[index] = node;
+    }
+    // Nodes still without a server are dropped, so the chain that is saved is complete.
+    nodes.removeIf([](const ShellController::ChainNode &each) { return each.profileId < 0; });
+    QString error;
+    if (!m_controller->setChainNodes(nodes, &error)) ShellAlert(window(), tr("Could not change the chain"), error);
+}
+
+void ShellConnectPanel::moveNode(int from, int to) {
+    auto nodes = m_controller->chainNodes();
+    if (from < 0 || from >= nodes.size() || to < 0 || to >= nodes.size() || from == to) return;
+    nodes.move(from, to);
+    QString error;
+    if (!m_controller->setChainNodes(nodes, &error)) ShellAlert(window(), tr("Could not change the chain"), error);
+}
+
+bool ShellConnectPanel::eventFilter(QObject *watched, QEvent *event) {
+    const int index = m_nodeRows.indexOf(qobject_cast<ShellRowCard *>(watched));
+    if (index < 0) return QWidget::eventFilter(watched, event);
+    if (event->type() == QEvent::MouseButtonPress) {
+        const auto *mouse = static_cast<QMouseEvent *>(event);
+        if (mouse->button() == Qt::LeftButton) {
+            m_pressIndex = index;
+            m_pressPos = mouse->position().toPoint();
+        }
+    } else if (event->type() == QEvent::MouseMove && m_pressIndex == index) {
+        const auto *mouse = static_cast<QMouseEvent *>(event);
+        if ((mouse->buttons() & Qt::LeftButton) == 0 || index >= m_nodes->movable || m_nodes->movable < 2) return false;
+        if ((mouse->position().toPoint() - m_pressPos).manhattanLength() < QApplication::startDragDistance()) return false;
+        auto *row = m_nodeRows.at(index);
+        m_pressIndex = -1;
+        auto *drag = new QDrag(row);
+        auto *mime = new QMimeData;
+        mime->setData(kShellNodeMime, QByteArray::number(index));
+        drag->setMimeData(mime);
+        drag->setPixmap(row->grab());
+        drag->setHotSpot(m_pressPos);
+        row->setDown(false);
+        drag->exec(Qt::MoveAction);
+        return true;
+    } else if (event->type() == QEvent::MouseButtonRelease) {
+        m_pressIndex = -1;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void ShellConnectPanel::refreshNodes() {
+    using Kind = ShellController::NodeKind;
+    const auto nodes = m_controller->chainNodes();
+    bool empty = true;
+    for (const auto &node : nodes) empty = empty && node.profileId < 0;
+    const int count = empty ? 1 : int(nodes.size());
+
+    auto *nodesLayout = static_cast<QVBoxLayout *>(m_nodes->layout());
+    while (m_nodeRows.size() > count) {
+        auto *row = m_nodeRows.takeLast();
+        delete row->parentWidget() != m_nodes ? row->parentWidget() : row;
+    }
+    // Rows sit with a divider above each but the first.
+    while (m_nodeRows.size() < count) {
+        auto *holder = new QWidget(m_nodes);
+        auto *holderLayout = new QVBoxLayout(holder);
+        holderLayout->setContentsMargins(0, 0, 0, 0);
+        holderLayout->setSpacing(0);
+        if (!m_nodeRows.isEmpty()) {
+            auto *divider = new QFrame(holder);
+            ShellSetRole(divider, "divider");
+            divider->setFixedHeight(1);
+            auto *dividerRow = new QHBoxLayout;
+            dividerRow->setContentsMargins(14, 0, 14, 0);
+            dividerRow->addWidget(divider);
+            holderLayout->addLayout(dividerRow);
+        }
+        auto *row = new ShellRowCard(holder);
+        row->setFlat(true);
+        row->setShellPalette(m_palette);
+        row->installEventFilter(this);
+        const int rowIndex = int(m_nodeRows.size());
+        connect(row, &QAbstractButton::clicked, this, [this, rowIndex] {
+            bool blank = true;
+            for (const auto &node : m_controller->chainNodes()) blank = blank && node.profileId < 0;
+            if (blank) {
+                openFirstNodeMenu();
+            } else {
+                openNodeMenu(rowIndex);
+            }
+        });
+        holderLayout->addWidget(row);
+        nodesLayout->addWidget(holder);
+        m_nodeRows.append(row);
+    }
+    m_nodes->rows.clear();
+    for (auto *row : m_nodeRows) m_nodes->rows.append(row->parentWidget());
+
+    int movable = 0;
+    if (!empty) {
+        for (const auto &node : nodes) {
+            if (node.kind == Kind::Vpn) ++movable;
+        }
+    }
+    m_nodes->movable = movable;
+
+    QList<int> unknownCountries;
+    if (empty) {
+        auto *row = m_nodeRows.first();
+        row->setCountry(QString());
+        row->setContent(ShellGlyph::Plus, tr("Node 1"), tr("Choose a VPN or a proxy"), {}, {}, true);
+        row->setToolTip(QString());
+    } else {
+        for (int i = 0; i < count; ++i) {
+            const auto &node = nodes.at(i);
+            auto *row = m_nodeRows.at(i);
+            const auto profile = node.profileId >= 0 ? Configs::dataManager->profilesRepo->GetProfile(node.profileId) : nullptr;
+            const bool proxy = node.kind == Kind::Proxy;
+            const QString number = tr("Node %1").arg(i + 1);
+            row->setToolTip(!proxy && movable > 1 ? tr("Drag to change the order") : QString());
+            if (profile == nullptr) {
+                row->setCountry(QString());
+                row->setContent(proxy ? ShellGlyph::Server : ShellGlyph::Shield, number + QStringLiteral(" · ") + (proxy ? tr("Proxy") : tr("VPN")),
+                                proxy ? tr("Choose a proxy") : tr("Choose a VPN server"), {}, {}, true);
+                continue;
+            }
+            if (profile->test_country.isEmpty()) unknownCountries << profile->id;
+            row->setCountry(profile->test_country);
+            if (proxy) {
+                QString badge;
+                QColor badgeColor;
+                switch (m_controller->udpSupport(profile->id)) {
+                    case ShellController::UdpSupport::Supported:
+                        badge = tr("UDP");
+                        badgeColor = m_palette.success;
+                        break;
+                    case ShellController::UdpSupport::Checking:
+                        badge = tr("UDP…");
+                        badgeColor = m_palette.warning;
+                        break;
+                    case ShellController::UdpSupport::NotSupported:
+                    case ShellController::UdpSupport::Unknown:
+                    case ShellController::UdpSupport::NeedsConnection:
+                        break;
+                }
+                row->setContent(ShellGlyph::Server,
+                                number + QStringLiteral(" · ") + tr("Proxy · %1").arg(ShellController::profileProtocol(profile)),
+                                ShellController::proxyAddress(profile), badge, badgeColor);
+            } else {
+                row->setContent(ShellGlyph::Shield,
+                                number + QStringLiteral(" · ") + tr("VPN · %1").arg(ShellController::profileDetails(profile)),
+                                ShellController::plainName(profile));
+            }
+        }
+    }
+    m_addNode->setVisible(!empty && count < ShellController::kMaxChainNodes);
+    // The flags need the countries: looked up once for the nodes shown here.
+    if (!unknownCountries.isEmpty()) {
+        QTimer::singleShot(0, this, [this, unknownCountries] { m_controller->checkProfiles(unknownCountries); });
+    }
 }
 
 QString ShellConnectPanel::cachedLocalAddress() {
@@ -374,33 +636,18 @@ QString ShellConnectPanel::cachedLocalAddress() {
 void ShellConnectPanel::refreshState() {
     using Status = ShellController::Status;
     using NodeState = ShellChainView::NodeState;
-    using Mode = ShellController::RouteMode;
+    using Kind = ShellController::NodeKind;
     const auto status = m_controller->status();
     const bool chainDown = m_controller->chainDown();
-    const Mode mode = m_controller->routeMode();
-    const Mode shownMode = m_controller->effectiveRouteMode();
     const QString lastError = m_controller->lastError();
-    const auto landing = m_controller->landingProxy();
-    const auto servers = ShellController::vpnProfiles();
-    const auto runningProfile = m_controller->running();
-    std::shared_ptr<Configs::Profile> vpn;
-    if (runningProfile != nullptr && shownMode != Mode::ProxyOnly) {
-        vpn = runningProfile;
-    } else {
-        vpn = m_controller->selectedVpnProfile();
-        if (vpn == nullptr && !servers.isEmpty()) vpn = servers.first();
+    const auto nodes = m_controller->chainNodes();
+    bool missingNode = false;
+    bool hasProxy = false;
+    for (const auto &node : nodes) {
+        missingNode = missingNode || node.profileId < 0;
+        hasProxy = hasProxy || node.kind == Kind::Proxy;
     }
-
-    // Mode switch and its note.
-    if (m_mode->currentIndex() != static_cast<int>(mode)) m_mode->setCurrentIndex(static_cast<int>(mode));
-    QString modeNote;
-    if (mode == Mode::VpnOnly) {
-        modeNote = tr("Without a proxy, sites see the address of your VPN server.");
-    } else if (mode == Mode::ProxyOnly) {
-        modeNote = tr("Without a VPN, your internet provider sees that you use a proxy.");
-    }
-    m_modeNote->setText(modeNote);
-    m_modeNote->setVisible(!modeNote.isEmpty());
+    refreshNodes();
 
     // Status.
     QString title;
@@ -416,11 +663,7 @@ void ShellConnectPanel::refreshState() {
                 look = ShellConnectButton::Look::Error;
             } else {
                 title = tr("Not connected");
-                if (mode != Mode::VpnOnly && landing == nullptr) {
-                    detail = tr("Add your proxy to get started.");
-                } else if (mode != Mode::ProxyOnly && servers.isEmpty()) {
-                    detail = tr("Add your VPN to get started.");
-                }
+                if (missingNode) detail = tr("Choose a VPN or a proxy for every node to get started.");
             }
             break;
         case Status::Connecting:
@@ -442,7 +685,7 @@ void ShellConnectPanel::refreshState() {
                 internet = NodeState::Pending;
             } else if (chainDown) {
                 title = tr("No connection — traffic blocked");
-                detail = tr("The VPN or the proxy stopped answering. Nothing leaks. Press the button to check again.");
+                detail = tr("A node of the chain stopped answering. Nothing leaks. Press the button to check again.");
                 look = ShellConnectButton::Look::Warning;
                 hop = NodeState::Bad;
                 internet = NodeState::Bad;
@@ -496,7 +739,7 @@ void ShellConnectPanel::refreshState() {
     const bool failed = status == Status::Blocked || (status == Status::Off && !lastError.isEmpty());
     m_unblock->setVisible(status == Status::Blocked);
     m_stop->setVisible(down);
-    m_proxyHelp->setVisible(failed && !lastError.isEmpty() && mode != Mode::VpnOnly);
+    m_proxyHelp->setVisible(failed && !lastError.isEmpty() && hasProxy);
     QStringList meta;
     if (status == Status::Protected && !down) {
         if (const QString location = m_controller->exitLocation(); !location.isEmpty()) meta << location;
@@ -506,69 +749,27 @@ void ShellConnectPanel::refreshState() {
     m_meta->setVisible(!m_meta->text().isEmpty());
 
     // The chain.
-    QList<ShellChainView::Node> nodes;
-    nodes.append(ShellChainView::Node{ShellGlyph::Device, tr("You"), cachedLocalAddress(),
+    QList<ShellChainView::Node> nodesShown;
+    nodesShown.append(ShellChainView::Node{ShellGlyph::Device, tr("You"), cachedLocalAddress(),
                   status == Status::Protected && !chainDown ? NodeState::Ok : NodeState::Off, false});
-    if (mode != Mode::ProxyOnly) {
-        const QString address = vpn != nullptr ? ShellController::vpnDialAddress(vpn) : QString();
-        nodes.append(ShellChainView::Node{ShellGlyph::Shield, tr("VPN"), vpn != nullptr ? shellHostOnly(address) : tr("not added"),
-                      vpn != nullptr ? hop : NodeState::Off, true});
-    }
-    if (mode != Mode::VpnOnly) {
-        const QString address = landing != nullptr ? shellHostOnly(ShellController::proxyAddress(landing)) : tr("not added");
-        nodes.append(ShellChainView::Node{ShellGlyph::Server, tr("Proxy"), address, landing != nullptr ? hop : NodeState::Off, true});
+    for (const auto &node : nodes) {
+        const auto profile = node.profileId >= 0 ? Configs::dataManager->profilesRepo->GetProfile(node.profileId) : nullptr;
+        const bool proxy = node.kind == Kind::Proxy;
+        QString address = tr("not chosen");
+        if (profile != nullptr) {
+            address = shellHostOnly(proxy ? ShellController::proxyAddress(profile) : ShellController::vpnDialAddress(profile));
+        }
+        nodesShown.append(ShellChainView::Node{proxy ? ShellGlyph::Server : ShellGlyph::Shield, proxy ? tr("Proxy") : tr("VPN"), address,
+                                               profile != nullptr ? hop : NodeState::Off, true});
     }
     QString exit;
     if (status == Status::Protected && !chainDown) {
         exit = m_controller->exitIp();
         if (exit.isEmpty()) exit = tr("checking…");
     }
-    nodes.append(ShellChainView::Node{ShellGlyph::Globe, tr("Internet"), exit, internet, false});
-    m_chain->setNodes(nodes);
+    nodesShown.append(ShellChainView::Node{ShellGlyph::Globe, tr("Internet"), exit, internet, false});
+    m_chain->setNodes(nodesShown);
 
-    // VPN and proxy rows: the server's country flag, the protocol and transport, the name or address.
-    m_vpnRow->setVisible(mode != Mode::ProxyOnly);
-    if (servers.isEmpty()) {
-        m_vpnRow->setCountry(QString());
-        m_vpnRow->setContent(ShellGlyph::Shield, tr("VPN server"), tr("Add your VPN"), {}, {}, true);
-    } else if (vpn != nullptr) {
-        m_vpnRow->setCountry(vpn->test_country);
-        m_vpnRow->setContent(ShellGlyph::Shield, tr("VPN server · %1").arg(ShellController::profileDetails(vpn)), ShellController::plainName(vpn));
-    }
-    m_proxyRow->setVisible(mode != Mode::VpnOnly);
-    if (landing == nullptr) {
-        m_proxyRow->setCountry(QString());
-        m_proxyRow->setContent(ShellGlyph::Server, tr("Your proxy"),
-                               ShellController::proxyProfiles().isEmpty() ? tr("Add your proxy") : tr("Choose your proxy"), {}, {}, true);
-    } else {
-        QString badge;
-        QColor badgeColor;
-        switch (m_controller->udpSupport(landing->id)) {
-            case ShellController::UdpSupport::Supported:
-                badge = tr("UDP");
-                badgeColor = m_palette.success;
-                break;
-            case ShellController::UdpSupport::Checking:
-                badge = tr("UDP…");
-                badgeColor = m_palette.warning;
-                break;
-            case ShellController::UdpSupport::NotSupported:
-            case ShellController::UdpSupport::Unknown:
-            case ShellController::UdpSupport::NeedsConnection:
-                break;
-        }
-        m_proxyRow->setCountry(landing->test_country);
-        m_proxyRow->setContent(ShellGlyph::Server, tr("Your proxy · %1").arg(ShellController::profileProtocol(landing)),
-                               ShellController::proxyAddress(landing), badge, badgeColor);
-    }
-    m_hopsDivider->setVisible(m_vpnRow->isVisibleTo(m_hops) && m_proxyRow->isVisibleTo(m_hops));
-    // The flags need the countries: looked up once for the server and the proxy shown here.
-    QList<int> shown;
-    if (vpn != nullptr && vpn->test_country.isEmpty()) shown << vpn->id;
-    if (landing != nullptr && landing->test_country.isEmpty()) shown << landing->id;
-    if (!shown.isEmpty()) {
-        QTimer::singleShot(0, this, [this, shown] { m_controller->checkProfiles(shown); });
-    }
     refreshMetrics();
 
     m_banner->setVisible(!failed && status != Status::Failed);

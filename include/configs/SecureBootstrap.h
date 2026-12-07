@@ -1,8 +1,10 @@
 #pragma once
 #include <QString>
+#include <QList>
 #include <QStringList>
 
 #include <memory>
+#include <optional>
 
 #include "include/database/entities/Profile.h"
 
@@ -22,6 +24,13 @@ namespace Configs
     // Secure chain mode is on and starting `ent` puts no landing proxy behind it: VPN-only mode with a profile other than
     // the landing proxy. Starting the landing proxy itself is proxy-only in every mode. Any thread.
     bool SecureVpnOnly(const std::shared_ptr<Profile> &ent);
+
+    // The secure_extra_vpn_ids text as ids; nullopt when it is not up to two comma-separated non-negative ids. Any thread.
+    std::optional<QList<int>> SecureParseHopIds(const QString &text);
+
+    // The VPN profiles that follow `ent` in the chain (secure_extra_vpn_ids), in order; empty when secure chain mode is off or
+    // `ent` is the landing proxy (proxy-only). Any thread.
+    QList<int> SecureExtraVpnIds(const std::shared_ptr<Profile> &ent);
 
     // The DoH servers from settings, or the built-in default when the setting is blank.
     QStringList SecureDohServers();

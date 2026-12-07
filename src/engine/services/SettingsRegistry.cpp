@@ -268,6 +268,9 @@ namespace Engine::SettingsRegistryImpl {
             list << boolKey(QStringLiteral("secure_chain_mode"), &Settings::secure_chain_mode);
             list << intKey(QStringLiteral("secure_landing_proxy_id"), &Settings::secure_landing_proxy_id);
             list << intKey(QStringLiteral("secure_route_mode"), &Settings::secure_route_mode);
+            list << stringKey(QStringLiteral("secure_extra_vpn_ids"), &Settings::secure_extra_vpn_ids,
+                              [](const QString &text) { return Configs::SecureParseHopIds(text).has_value(); },
+                              QStringLiteral("must be up to two comma-separated profile ids"));
             list << boolKey(QStringLiteral("secure_allow_lan"), &Settings::secure_allow_lan);
             list << boolKey(QStringLiteral("secure_allow_udp"), &Settings::secure_allow_udp);
             list << stringKey(QStringLiteral("secure_doh_servers"), &Settings::secure_doh_servers,

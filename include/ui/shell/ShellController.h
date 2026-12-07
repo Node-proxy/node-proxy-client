@@ -43,6 +43,16 @@ public:
 
     enum class ConnectBlocker { None, NeedProxy, NeedVpn };
 
+    // One node of the chain the user builds on the home screen: device -> node 1 -> ... -> internet.
+    enum class NodeKind { Vpn, Proxy };
+    struct ChainNode {
+        NodeKind kind = NodeKind::Vpn;
+        // -1 while none is chosen.
+        int profileId = -1;
+        bool operator==(const ChainNode &other) const { return kind == other.kind && profileId == other.profileId; }
+    };
+    static constexpr int kMaxChainNodes = 3;
+
     // Whether the landing proxy relays UDP (SOCKS5 UDP ASSOCIATE), checked through the running connection.
     enum class UdpSupport { Unknown, Checking, Supported, NotSupported, NeedsConnection };
 
@@ -78,6 +88,19 @@ public:
 
     // Null while none is chosen or it was deleted.
     std::shared_ptr<Configs::Profile> landingProxy() const;
+
+    // The chain as saved: secure_route_mode, the selected VPN, secure_extra_vpn_ids and the landing proxy. A node whose
+    // profile is missing has profileId -1.
+    QList<ChainNode> chainNodes() const;
+
+    // 1 to 3 nodes, every one chosen, a proxy only last, no profile twice.
+    static bool chainNodesValid(const QList<ChainNode> &nodes);
+
+    // Saves the chain and moves a running connection onto it; error gets a refusal.
+    bool setChainNodes(const QList<ChainNode> &nodes, QString *error = nullptr);
+
+    // The profiles of the other nodes, so a picker for node `index` can keep them out.
+    QSet<int> chainProfilesExcept(int index) const;
 
     // A VPN profile id, or -1.
     int selectedVpn() const;

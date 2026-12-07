@@ -234,11 +234,6 @@ ShellHomePage::ShellHomePage(ShellController *controller, QWidget *parent)
         static_cast<QVBoxLayout *>(card->layout())->addWidget(shellCardTitle(tr("Protection"), card));
         m_killSwitch = shellToggleRow(card, tr("Kill switch"), QString());
         connect(m_killSwitch, &ShellToggle::clicked, this, [this](bool checked) {
-            if (Configs::dataManager->settingsRepo->secure_chain_mode) {
-                // Always on in the secure chain: the switch only shows it.
-                m_killSwitch->setCheckedQuiet(true);
-                return;
-            }
             shellApplySetting(window(), [checked](Configs::SettingsValues &values) { values.kill_switch = checked; }, tr("Kill switch"));
             refreshMetrics();
         });
@@ -299,7 +294,6 @@ void ShellHomePage::onTick() {
 
 void ShellHomePage::refreshMetrics() {
     using Status = ShellController::Status;
-    using Mode = ShellController::RouteMode;
     const bool on = m_controller->status() == Status::Protected;
     const bool down = on && m_controller->chainDown();
 
@@ -333,12 +327,13 @@ void ShellHomePage::refreshMetrics() {
                          : QStringLiteral("—"));
 
     const auto &settings = Configs::dataManager->settingsRepo;
-    m_killSwitch->setCheckedQuiet(settings->secure_chain_mode || settings->kill_switch);
+    m_killSwitch->setCheckedQuiet(settings->kill_switch);
     QString dns;
     if (!settings->secure_chain_mode) {
         dns = tr("as set in the classic view");
     } else {
-        dns = m_controller->routeMode() == Mode::VpnOnly ? tr("through the VPN") : tr("through the proxy");
+        const auto nodes = m_controller->chainNodes();
+        dns = nodes.last().kind == ShellController::NodeKind::Proxy ? tr("through the proxy") : tr("through the VPN");
     }
     m_dns->setText(dns);
     m_allowUdp->setCheckedQuiet(settings->secure_allow_udp);
@@ -445,11 +440,11 @@ ShellSettingsPage::ShellSettingsPage(ShellController *controller, QWidget *paren
     {
         auto *cardLayout = static_cast<QVBoxLayout *>(protection->layout());
         cardLayout->addWidget(shellCardTitle(tr("Protection"), protection));
-        m_killSwitch = new QLabel(protection);
-        m_killSwitch->setWordWrap(true);
-        ShellSetRole(m_killSwitch, "secondary");
-        cardLayout->addWidget(m_killSwitch);
-        cardLayout->addSpacing(4);
+        m_killSwitch = shellToggleRow(protection, tr("Block the internet if the connection fails"), QString());
+        connect(m_killSwitch, &ShellToggle::clicked, this, [this](bool checked) {
+            shellApplySetting(window(), [checked](Configs::SettingsValues &values) { values.kill_switch = checked; },
+                              tr("Block the internet if the connection fails"));
+        });
         m_allowLan = shellToggleRow(protection, tr("Local network"), QString());
         connect(m_allowLan, &ShellToggle::clicked, this, [this](bool checked) {
             shellApplySetting(window(), [checked](Configs::SettingsValues &values) { values.secure_allow_lan = checked; }, tr("Local network"));
@@ -606,11 +601,7 @@ void ShellSettingsPage::reload() {
     m_udpNote->setVisible(!note.isEmpty());
     m_checkUdp->setVisible(landing != nullptr && landing->type == QLatin1String("socks") && udp != Udp::Checking);
 
-    if (settings->secure_chain_mode) {
-        m_killSwitch->setText(tr("Kill switch is always on."));
-    } else {
-        m_killSwitch->setText(settings->kill_switch ? tr("Kill switch: on.") : tr("Kill switch: off."));
-    }
+    m_killSwitch->setCheckedQuiet(settings->kill_switch);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

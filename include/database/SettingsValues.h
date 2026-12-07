@@ -76,6 +76,8 @@ namespace Configs {
         int language = 0;
         // The first start asked for the language (Node Proxy window, ShellLanguageDialog).
         bool language_chosen = false;
+        // A copy without the guard service (portable) asked once whether to block the internet when the chain fails.
+        bool kill_switch_asked = false;
         QString font = "";
         int font_size = 0;
         QString mw_size = "";
@@ -286,6 +288,9 @@ namespace Configs {
         // Configs::SecureRouteMode (SecureBootstrap.h): 0 = VPN + landing proxy, 1 = VPN only (no landing proxy; spec 3.1b), 2 = proxy only
         // (the shell starts the landing proxy itself; spec 3.1a). Starting the landing proxy is proxy-only in any mode.
         int secure_route_mode = 0;
+        // Comma-separated VPN profile ids that follow the started VPN, in order (at most two): device -> started VPN -> these
+        // -> landing proxy (if any) -> internet. Ignored in proxy-only mode.
+        QString secure_extra_vpn_ids = "";
         bool secure_allow_lan = true;
         // UDP other than QUIC and DNS goes through the proxy (SOCKS5 UDP ASSOCIATE) instead of being rejected.
         bool secure_allow_udp = false;

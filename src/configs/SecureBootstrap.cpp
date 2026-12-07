@@ -124,6 +124,24 @@ namespace Configs
         return ent->id != settings->secure_landing_proxy_id;
     }
 
+    std::optional<QList<int>> SecureParseHopIds(const QString &text) {
+        QList<int> ids;
+        for (const auto &part : text.split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+            bool ok = false;
+            const int id = part.trimmed().toInt(&ok);
+            if (!ok || id < 0) return std::nullopt;
+            ids << id;
+        }
+        if (ids.size() > 2) return std::nullopt;
+        return ids;
+    }
+
+    QList<int> SecureExtraVpnIds(const std::shared_ptr<Profile> &ent) {
+        const auto &settings = dataManager->settingsRepo;
+        if (!settings->secure_chain_mode || ent == nullptr || ent->id == settings->secure_landing_proxy_id) return {};
+        return SecureParseHopIds(settings->secure_extra_vpn_ids).value_or(QList<int>{});
+    }
+
     QStringList SecureDohServers() {
         auto servers = SplitDnsAddresses(dataManager->settingsRepo->secure_doh_servers);
         if (servers.isEmpty()) servers = SplitDnsAddresses(kSecureDefaultDohServers);

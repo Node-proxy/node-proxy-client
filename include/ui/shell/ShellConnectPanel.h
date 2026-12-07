@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QList>
+#include <QPoint>
 #include <QWidget>
 
 #include "include/ui/shell/ShellTheme.h"
@@ -12,12 +14,13 @@ class QToolButton;
 class ShellChainView;
 class ShellConnectButton;
 class ShellController;
+class ShellNodeCard;
 class ShellRowCard;
-class ShellSegmented;
 
-// The connect screen: the route mode switch (with the settings and expand buttons), the round button, the status, the chain
-// with the address of every hop, the chain ping, the VPN server and proxy cards and the Node Proxy banner. Sized to fit the simple
-// window without scrolling; the expanded mode's Home page shows it next to its metrics.
+// The connect screen: the settings and expand buttons, the round button, the status, the chain with the address of every
+// node, the chain ping, the chain's nodes (1 to 3 VPN servers or proxies, reordered by dragging, "Add node" below) and the
+// Node Proxy banner. Sized to fit the simple window without scrolling; the expanded mode's Home page shows it next to its
+// metrics.
 class ShellConnectPanel : public QWidget {
     Q_OBJECT
 
@@ -34,7 +37,7 @@ public:
 
     void openProxyPicker();
 
-    // The settings and "expanded view" buttons beside the mode switch (the simple window has no header).
+    // The settings and "expanded view" buttons at the top (the simple window has no header).
     void setCornerButtonsVisible(bool visible);
 
     // The ping / download / upload row (the expanded Home page has its own session card instead).
@@ -55,7 +58,25 @@ private:
 
     void onConnectClicked();
 
-    void onModeChosen(int index);
+    // The node cards, rebuilt when the chain changes.
+    void refreshNodes();
+
+    // A click on node `index`: choose its server or proxy, or take it out of the chain.
+    void openNodeMenu(int index);
+
+    // The empty chain's card: VPN or proxy first.
+    void openFirstNodeMenu();
+
+    // "Add node": a VPN (before the proxy, if there is one) or a proxy (last).
+    void openAddNodeMenu();
+
+    // Picks a VPN server or proxy for node `index` (a new node inserted there when insert) and saves the chain.
+    void pickNode(int index, bool proxy, bool insert);
+
+    // A dragged VPN node dropped at position `to`.
+    void moveNode(int from, int to);
+
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
     QString cachedLocalAddress();
 
@@ -64,8 +85,6 @@ private:
 
     QToolButton *m_settingsButton = nullptr;
     QToolButton *m_expandButton = nullptr;
-    ShellSegmented *m_mode = nullptr;
-    QLabel *m_modeNote = nullptr;
     ShellConnectButton *m_button = nullptr;
     QLabel *m_statusTitle = nullptr;
     QLabel *m_statusDetail = nullptr;
@@ -78,11 +97,13 @@ private:
     QLabel *m_pingValue = nullptr;
     QLabel *m_downValue = nullptr;
     QLabel *m_upValue = nullptr;
-    QFrame *m_hops = nullptr;
-    QFrame *m_hopsDivider = nullptr;
-    ShellRowCard *m_vpnRow = nullptr;
-    ShellRowCard *m_proxyRow = nullptr;
+    ShellNodeCard *m_nodes = nullptr;
+    QList<ShellRowCard *> m_nodeRows;
+    QPushButton *m_addNode = nullptr;
     QFrame *m_banner = nullptr;
+    // The row a press started on, for dragging it.
+    int m_pressIndex = -1;
+    QPoint m_pressPos;
 
     QString m_localAddress;
     QElapsedTimer m_localAddressAge;

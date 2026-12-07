@@ -28,6 +28,9 @@
 #include "include/engine/services/ProfileService.h"
 #include "include/global/Brand.hpp"
 #include "include/global/Configs.hpp"
+#ifdef Q_OS_WIN
+#include "include/sys/windows/GuardService.hpp"
+#endif
 #include "include/ui/shell/ShellController.h"
 #include "include/ui/shell/ShellLists.h"
 #include "include/ui/shell/ShellTheme.h"
@@ -841,11 +844,51 @@ ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, QW
     });
 }
 
+ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent)
+    : QDialog(parent) {
+    auto *layout = shellPickerLayout(this, tr("VPN server"), QString());
+    auto *browser = new ShellServerBrowser(controller, true, this);
+    browser->setPickMode(currentId, excluded);
+    layout->addWidget(browser, 1);
+    connect(browser, &ShellServerBrowser::serverChosen, this, [this](int id) {
+        m_chosen = id;
+        QTimer::singleShot(160, this, &QDialog::accept);
+    });
+}
+
+ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent) : QDialog(parent) {
+    auto *layout = shellPickerLayout(this, tr("Your proxy"), QString());
+    auto *browser = new ShellProxyBrowser(controller, true, this);
+    browser->setPickMode(currentId);
+    layout->addWidget(browser, 1);
+    connect(browser, &ShellProxyBrowser::proxyChosen, this, [this](int id) {
+        m_chosen = id;
+        QTimer::singleShot(160, this, &QDialog::accept);
+    });
+}
+
 ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, QWidget *parent) : QDialog(parent) {
     auto *layout = shellPickerLayout(this, tr("Your proxy"), QString());
     auto *browser = new ShellProxyBrowser(controller, true, this);
     layout->addWidget(browser, 1);
     connect(browser, &ShellProxyBrowser::proxyChosen, this, [this](int) { QTimer::singleShot(160, this, &QDialog::accept); });
+}
+
+void ShellAskKillSwitchIfNeeded() {
+#ifdef Q_OS_WIN
+    auto &settings = Configs::dataManager->settingsRepo;
+    if (settings->kill_switch_asked || Sys::GuardService::IsInstalledCopy()) return;
+    const bool block = shellAsk(nullptr, QCoreApplication::translate("ShellDialogs", "Protection against leaks"),
+                                QCoreApplication::translate("ShellDialogs",
+                                                            "If the VPN or the proxy stops working while you are connected, block the "
+                                                            "internet so nothing goes out directly?\n\nWhile you are not connected, the "
+                                                            "internet always works. You can change this in Settings."),
+                                QCoreApplication::translate("ShellDialogs", "Block"),
+                                QCoreApplication::translate("ShellDialogs", "Don't block"), false, nullptr);
+    settings->kill_switch = block;
+    settings->kill_switch_asked = true;
+    settings->Save();
+#endif
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

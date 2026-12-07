@@ -99,7 +99,7 @@ private:
     QPushButton *m_checkUdp = nullptr;
     ShellSegmented *m_language = nullptr;
     QLabel *m_languageNote = nullptr;
-    QLabel *m_killSwitch = nullptr;
+    ShellToggle *m_killSwitch = nullptr;
 };
 
 // Expanded mode, About.

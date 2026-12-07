@@ -17512,18 +17512,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <source>VPN + proxy</source>
-        <translation>VPN + прокси</translation>
-    </message>
-    <message>
-        <source>VPN only</source>
-        <translation>Только VPN</translation>
-    </message>
-    <message>
-        <source>Proxy only</source>
-        <translation>Только прокси</translation>
-    </message>
-    <message>
         <source>Expanded view</source>
         <translation>Подробный вид</translation>
     </message>
@@ -17552,6 +17540,10 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Отдача</translation>
     </message>
     <message>
+        <source>+ Add node</source>
+        <translation>+ Добавить узел</translation>
+    </message>
+    <message>
         <source>Need a reliable proxy?</source>
         <translation>Нужен надёжный прокси?</translation>
     </message>
@@ -17572,16 +17564,64 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Отключить</translation>
     </message>
     <message>
-        <source>Could not switch the mode</source>
-        <translation>Не удалось сменить режим</translation>
+        <source>VPN server</source>
+        <translation>VPN-сервер</translation>
     </message>
     <message>
-        <source>Without a proxy, sites see the address of your VPN server.</source>
-        <translation>Без прокси сайты видят адрес вашего VPN-сервера.</translation>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
     </message>
     <message>
-        <source>Without a VPN, your internet provider sees that you use a proxy.</source>
-        <translation>Без VPN ваш провайдер видит, что вы пользуетесь прокси.</translation>
+        <source>Choose a proxy</source>
+        <translation>Выбрать прокси</translation>
+    </message>
+    <message>
+        <source>Choose a VPN server</source>
+        <translation>Выбрать VPN-сервер</translation>
+    </message>
+    <message>
+        <source>Remove node</source>
+        <translation>Убрать узел</translation>
+    </message>
+    <message>
+        <source>Could not change the chain</source>
+        <translation>Не удалось изменить цепочку</translation>
+    </message>
+    <message>
+        <source>Node 1</source>
+        <translation>Узел 1</translation>
+    </message>
+    <message>
+        <source>Choose a VPN or a proxy</source>
+        <translation>Выберите VPN или прокси</translation>
+    </message>
+    <message>
+        <source>Node %1</source>
+        <translation>Узел %1</translation>
+    </message>
+    <message>
+        <source>Drag to change the order</source>
+        <translation>Перетащите, чтобы изменить порядок</translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation>VPN</translation>
+    </message>
+    <message>
+        <source>UDP</source>
+        <translation>UDP</translation>
+    </message>
+    <message>
+        <source>UDP…</source>
+        <translation>UDP…</translation>
+    </message>
+    <message>
+        <source>Proxy · %1</source>
+        <translation>Прокси · %1</translation>
+    </message>
+    <message>
+        <source>VPN · %1</source>
+        <translation>VPN · %1</translation>
     </message>
     <message>
         <source>Could not connect</source>
@@ -17592,12 +17632,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Не подключено</translation>
     </message>
     <message>
-        <source>Add your proxy to get started.</source>
-        <translation>Добавьте свой прокси, чтобы начать.</translation>
-    </message>
-    <message>
-        <source>Add your VPN to get started.</source>
-        <translation>Добавьте VPN, чтобы начать.</translation>
+        <source>Choose a VPN or a proxy for every node to get started.</source>
+        <translation>Выберите VPN или прокси для каждого узла, чтобы начать.</translation>
     </message>
     <message>
         <source>Connecting…</source>
@@ -17620,8 +17656,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Нет связи — трафик заблокирован</translation>
     </message>
     <message>
-        <source>The VPN or the proxy stopped answering. Nothing leaks. Press the button to check again.</source>
-        <translation>VPN или прокси перестали отвечать. Ничего не утекает. Нажмите кнопку, чтобы проверить ещё раз.</translation>
+        <source>A node of the chain stopped answering. Nothing leaks. Press the button to check again.</source>
+        <translation>Один из узлов цепочки перестал отвечать. Ничего не утекает. Нажмите кнопку, чтобы проверить снова.</translation>
     </message>
     <message>
         <source>Protected</source>
@@ -17660,16 +17696,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Вы</translation>
     </message>
     <message>
-        <source>VPN</source>
-        <translation>VPN</translation>
-    </message>
-    <message>
-        <source>not added</source>
-        <translation>не добавлен</translation>
-    </message>
-    <message>
-        <source>Proxy</source>
-        <translation>Прокси</translation>
+        <source>not chosen</source>
+        <translation>не выбран</translation>
     </message>
     <message>
         <source>checking…</source>
@@ -17678,42 +17706,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Internet</source>
         <translation>Интернет</translation>
-    </message>
-    <message>
-        <source>VPN server</source>
-        <translation>VPN-сервер</translation>
-    </message>
-    <message>
-        <source>Add your VPN</source>
-        <translation>Добавьте VPN</translation>
-    </message>
-    <message>
-        <source>VPN server · %1</source>
-        <translation>VPN-сервер · %1</translation>
-    </message>
-    <message>
-        <source>Your proxy</source>
-        <translation>Ваш прокси</translation>
-    </message>
-    <message>
-        <source>Add your proxy</source>
-        <translation>Добавьте прокси</translation>
-    </message>
-    <message>
-        <source>Choose your proxy</source>
-        <translation>Выберите прокси</translation>
-    </message>
-    <message>
-        <source>UDP</source>
-        <translation>UDP</translation>
-    </message>
-    <message>
-        <source>UDP…</source>
-        <translation>UDP…</translation>
-    </message>
-    <message>
-        <source>Your proxy · %1</source>
-        <translation>Ваш прокси · %1</translation>
     </message>
 </context>
 <context>
@@ -17725,6 +17717,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Reality</source>
         <translation>Reality</translation>
+    </message>
+    <message>
+        <source>This chain is not possible: up to three nodes, and a proxy only at the end.</source>
+        <translation>Такая цепочка невозможна: не больше трёх узлов, а прокси — только в конце.</translation>
     </message>
     <message>
         <source>My servers</source>
@@ -17772,6 +17768,26 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Cancel</source>
         <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Protection against leaks</source>
+        <translation>Защита от утечек</translation>
+    </message>
+    <message>
+        <source>If the VPN or the proxy stops working while you are connected, block the internet so nothing goes out directly?
+
+While you are not connected, the internet always works. You can change this in Settings.</source>
+        <translation>Если во время подключения VPN или прокси перестанет работать, блокировать интернет, чтобы ничего не ушло напрямую?
+
+Когда вы не подключены, интернет работает всегда. Это можно изменить в настройках.</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Блокировать</translation>
+    </message>
+    <message>
+        <source>Don't block</source>
+        <translation>Не блокировать</translation>
     </message>
 </context>
 <context>
@@ -17833,12 +17849,12 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>как в классическом виде</translation>
     </message>
     <message>
-        <source>through the VPN</source>
-        <translation>через VPN</translation>
-    </message>
-    <message>
         <source>through the proxy</source>
         <translation>через прокси</translation>
+    </message>
+    <message>
+        <source>through the VPN</source>
+        <translation>через VPN</translation>
     </message>
 </context>
 <context>
@@ -18044,6 +18060,10 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>обновляется…</translation>
     </message>
     <message>
+        <source>Already in the chain</source>
+        <translation>Уже в цепочке</translation>
+    </message>
+    <message>
         <source>%1 ms</source>
         <translation>%1 мс</translation>
     </message>
@@ -18153,6 +18173,10 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Защита</translation>
     </message>
     <message>
+        <source>Block the internet if the connection fails</source>
+        <translation>Блокировать интернет при сбое подключения</translation>
+    </message>
+    <message>
         <source>Local network</source>
         <translation>Локальная сеть</translation>
     </message>
@@ -18231,18 +18255,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Connect first to check your proxy.</source>
         <translation>Подключитесь, чтобы проверить прокси.</translation>
-    </message>
-    <message>
-        <source>Kill switch is always on.</source>
-        <translation>Блокировка при сбое всегда включена.</translation>
-    </message>
-    <message>
-        <source>Kill switch: on.</source>
-        <translation>Блокировка при сбое: включена.</translation>
-    </message>
-    <message>
-        <source>Kill switch: off.</source>
-        <translation>Блокировка при сбое: выключена.</translation>
     </message>
 </context>
 </TS>

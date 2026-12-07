@@ -224,8 +224,8 @@ namespace Sys {
     }
 
     bool KillSwitch::Enabled() {
-        const auto *settings = Configs::dataManager->settingsRepo.get();
-        return settings->kill_switch || settings->secure_chain_mode;
+        // The user's choice in secure chain mode too: on by default, asked once in a portable copy.
+        return Configs::dataManager->settingsRepo->kill_switch;
     }
 
     bool KillSwitch::allowsStart() const {

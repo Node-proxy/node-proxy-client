@@ -571,6 +571,13 @@ ShellServerBrowser::ShellServerBrowser(ShellController *controller, bool picker,
     m_list = new ShellItemList(this);
     m_list->setFitContent(!picker);
     connect(m_list, &ShellItemList::chosen, this, [this](int id) {
+        if (m_pickMode) {
+            if (m_pickExcluded.contains(id)) return;
+            m_pickCurrent = id;
+            reload();
+            emit serverChosen(id);
+            return;
+        }
         m_controller->setSelectedVpn(id);
         reload();
         emit serverChosen(id);
@@ -634,7 +641,7 @@ void ShellServerBrowser::reload() {
         byGroup[profile->gid] << profile;
     }
 
-    const int selected = m_controller->selectedVpn();
+    const int selected = m_pickMode ? m_pickCurrent : m_controller->selectedVpn();
     QList<ShellListRow> rows;
     for (const int gid : groupOrder) {
         auto members = byGroup.value(gid);
@@ -665,6 +672,7 @@ void ShellServerBrowser::reload() {
             if (const QString country = ShellController::countryName(profile->test_country); !country.isEmpty()) parts << country;
             parts << ShellController::profileDetails(profile);
             parts.removeAll(QString());
+            if (m_pickMode && m_pickExcluded.contains(profile->id)) parts.prepend(tr("Already in the chain"));
             row.subtitle = parts.join(QStringLiteral(" · "));
             if (profile->latency > 0) {
                 row.right = tr("%1 ms").arg(profile->latency);
@@ -679,6 +687,13 @@ void ShellServerBrowser::reload() {
         }
     }
     m_list->setRows(rows);
+}
+
+void ShellServerBrowser::setPickMode(int currentId, const QSet<int> &excluded) {
+    m_pickMode = true;
+    m_pickCurrent = currentId;
+    m_pickExcluded = excluded;
+    reload();
 }
 
 void ShellServerBrowser::testAll() {
@@ -868,7 +883,7 @@ void ShellProxyBrowser::setShellPalette(const ShellPalette &palette) {
 void ShellProxyBrowser::reload() {
     using Udp = ShellController::UdpSupport;
     const auto proxies = ShellController::proxyProfiles();
-    const int landingId = m_controller->landingProxyId();
+    const int landingId = m_pickMode ? m_pickCurrent : m_controller->landingProxyId();
     m_list->setVisible(!proxies.isEmpty());
     m_empty->setVisible(proxies.isEmpty());
     m_add->setVisible(!proxies.isEmpty());
@@ -958,7 +973,19 @@ void ShellProxyBrowser::deleteProxy(int profileId) {
     reload();
 }
 
+void ShellProxyBrowser::setPickMode(int currentId) {
+    m_pickMode = true;
+    m_pickCurrent = currentId;
+    reload();
+}
+
 void ShellProxyBrowser::useProxy(int profileId) {
+    if (m_pickMode) {
+        m_pickCurrent = profileId;
+        reload();
+        emit proxyChosen(profileId);
+        return;
+    }
     if (profileId != m_controller->landingProxyId()) {
         QString error;
         if (!m_controller->setLandingProxy(profileId, &error)) {
