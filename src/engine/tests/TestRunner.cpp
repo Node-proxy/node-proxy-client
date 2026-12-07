@@ -15,10 +15,13 @@
 #include "include/global/Configs.hpp"
 #include "include/global/ExitLookup.hpp"
 #include "include/stats/traffic/TrafficStatsManager.hpp"
+#include "include/sys/KillSwitch.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDeadlineTimer>
+#include <QHostAddress>
+#include <QHostInfo>
 #include <QSemaphore>
 #include <QSet>
 #include <QThread>
@@ -571,6 +574,31 @@ namespace Engine {
             const auto &settings = Configs::dataManager->settingsRepo;
             return running && settings->secure_chain_mode && settings->spmode_vpn;
         }
+
+        // Pings measure the servers themselves, so they go out directly even while the kill switch holds the block: the
+        // guard service lets the core reach the tested servers' addresses for the length of the run. A name is looked up
+        // through the OS (through the chain while connected); one that cannot be looked up now is pinged as before.
+        bool testRunnerOpenDirect(const QList<int>& ids) {
+            auto* killSwitch = Sys::KillSwitch::instance();
+            if (killSwitch == nullptr || killSwitch->state() == Sys::KillSwitch::State::Disabled) return false;
+            QStringList ips;
+            for (const auto& profile : Configs::dataManager->profilesRepo->GetProfileBatch(ids)) {
+                const auto host = Configs::SecureDialHost(profile);
+                if (host.isEmpty()) continue;
+                if (!QHostAddress(host).isNull()) {
+                    ips << host;
+                    continue;
+                }
+                for (const auto& address : QHostInfo::fromName(host).addresses()) ips << address.toString();
+            }
+            ips.removeDuplicates();
+            if (ips.isEmpty()) return false;
+            QString why;
+            if (!killSwitch->allowDirectTests(ips, &why)) {
+                MW_show_log(QStringLiteral("[Kill switch] Could not let the pings out directly: ") + why);
+            }
+            return true;
+        }
     } // namespace
 
     bool TestRunner::runUrlTests(const QList<int>& profileIDs, const std::function<void()>& onFinished, bool interactive,
@@ -803,11 +831,13 @@ namespace Engine {
         runOnNewThread([this, profileIDs, panelKind, isUrl, finish, onResult]() {
             observer_->testPanelSeeded(panelKind, profileIDs.size(), profileIDs);
             observer_->testViewChanged(true);
+            const bool directOpened = isUrl && testRunnerOpenDirect(profileIDs);
 
             auto runBatch = [this, isUrl, &onResult](const QList<std::shared_ptr<Configs::Profile>>& profileSlice, const QList<int>& ids) {
                 // Per batch, not per probe: a batch's probes drain each other's results, and tags restart each batch.
                 sessionGen_.fetch_add(1);
-                Configs::SetTestsThroughTunnel(testRunnerThroughTunnel(runningSnapshot_() != nullptr));
+                // Pings go out directly; the exit IP check (country) goes through a running chain.
+                Configs::SetTestsThroughTunnel(!isUrl && testRunnerThroughTunnel(runningSnapshot_() != nullptr));
 
                 auto buildObject = Configs::BuildTestConfig(profileSlice);
                 if (!buildObject->error.isEmpty()) {
@@ -864,6 +894,7 @@ namespace Engine {
             }
             // Results are set on the main thread, and everything below reads them.
             testRunnerAwaitResults();
+            if (directOpened) Sys::KillSwitch::instance()->endDirectTests();
             // Once the run is over, so rows do not jump while results stream in.
             Configs::RepositionLater(tested, Configs::SortInput::TestResult);
 

@@ -740,9 +740,37 @@ namespace Sys {
     }
 
     bool KillSwitch::allowVpnServers(const QStringList &ips, QString *error) {
+        {
+            QMutexLocker lock(&baseIpsMutex_);
+            baseIps_ = ips;
+        }
+        return sendVpnIps(ips, error, false);
+    }
+
+    bool KillSwitch::allowDirectTests(const QStringList &ips, QString *error) {
+        QStringList all;
+        {
+            QMutexLocker lock(&baseIpsMutex_);
+            all = baseIps_;
+        }
+        all << ips;
+        return sendVpnIps(all, error, false);
+    }
+
+    void KillSwitch::endDirectTests() {
+        QStringList base;
+        {
+            QMutexLocker lock(&baseIpsMutex_);
+            base = baseIps_;
+        }
+        sendVpnIps(base, nullptr, true);
+    }
+
+    bool KillSwitch::sendVpnIps(const QStringList &ips, QString *error, bool allowEmpty) {
 #ifndef Q_OS_WIN
         Q_UNUSED(ips)
         Q_UNUSED(error)
+        Q_UNUSED(allowEmpty)
         return true;
 #else
         if (state() == State::Disabled) return true;
@@ -750,7 +778,7 @@ namespace Sys {
         for (const auto &ip : ips) {
             if (const auto text = guardAddress(ip); !text.isEmpty() && !wanted.contains(text, Qt::CaseInsensitive)) wanted << text;
         }
-        if (wanted.isEmpty()) return true;
+        if (wanted.isEmpty() && !allowEmpty) return true;
         struct Outcome {
             bool ok = false;
             QString error;

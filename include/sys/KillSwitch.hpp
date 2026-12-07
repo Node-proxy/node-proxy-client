@@ -2,6 +2,7 @@
 
 #include <QElapsedTimer>
 #include <QList>
+#include <QMutex>
 #include <QObject>
 #include <QPointer>
 #include <QString>
@@ -79,6 +80,13 @@ namespace Sys {
         // UI thread, before every start: re-arms the Windows guard service after releaseByUser(), or starts the --guard process
         // the first time and after releaseByUser() (the state turns Arming).
         void armForStart();
+
+        // Worker threads only. Pings of servers go out directly, not through the chain: the Windows guard service lets the
+        // core reach these addresses too, on top of the VPN servers, until endDirectTests(). True when nothing needed doing.
+        bool allowDirectTests(const QStringList &ips, QString *error);
+
+        // Worker threads only. Back to the VPN servers alone.
+        void endDirectTests();
 
         // Worker threads only, after the bootstrap and before the build: blocks until the Windows guard service has replaced its
         // list of VPN servers the core may reach before its tunnel is up with ips (SET_VPN_IPS). Literal IP addresses only;
@@ -168,6 +176,11 @@ namespace Sys {
         std::atomic<bool> identityUnsupported_ = false;
         QString identityDetail_;
         bool overridden_ = false;
+        // The VPN servers the last start allowed (allowVpnServers), kept so the pings' extra addresses can be taken back.
+        QMutex baseIpsMutex_;
+        QStringList baseIps_;
+        // Sends the full allowed list; an empty one only when allowEmpty.
+        bool sendVpnIps(const QStringList &ips, QString *error, bool allowEmpty);
         // The --guard process blocks only from a start until the user's Disconnect: none at launch, none after Disconnect.
         bool processReleased_ = true;
         GuardProcess *active_ = nullptr;
