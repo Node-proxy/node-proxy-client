@@ -6,7 +6,6 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QCoreApplication>
@@ -514,51 +513,31 @@ void ShellConnectPanel::onConnectClicked() {
 }
 
 void ShellConnectPanel::openFirstNodeMenu() {
-    QMenu menu(this);
-    menu.addAction(tr("VPN server"), this, [this] { pickNode(0, false, false); });
-    menu.addAction(tr("Proxy"), this, [this] { pickNode(0, true, false); });
-    menu.exec(QCursor::pos());
+    ShellNodeTypeDialog dialog(tr("Node %1").arg(1), true, window());
+    if (dialog.exec() != QDialog::Accepted) return;
+    pickNode(0, dialog.proxyChosen(), true);
 }
 
 void ShellConnectPanel::openNodeMenu(int index) {
     const auto nodes = m_controller->chainNodes();
     if (index < 0 || index >= nodes.size()) return;
-    const bool proxy = nodes.at(index).kind == ShellController::NodeKind::Proxy;
-    QMenu menu(this);
-    menu.addAction(proxy ? tr("Choose a proxy") : tr("Choose a VPN server"), this, [this, index, proxy] { pickNode(index, proxy, false); });
-    if (nodes.size() > 1) {
-        menu.addAction(tr("Remove node"), this, [this, index] {
-            auto chain = m_controller->chainNodes();
-            if (index >= chain.size()) return;
-            chain.removeAt(index);
-            chain.removeIf([](const ShellController::ChainNode &node) { return node.profileId < 0; });
-            if (chain.isEmpty()) return;
-            QString error;
-            if (!m_controller->setChainNodes(chain, &error)) ShellAlert(window(), tr("Remove node"), error);
-        });
-    }
-    menu.exec(QCursor::pos());
+    // A node opens for editing: its server or proxy, and "Remove node".
+    pickNode(index, nodes.at(index).kind == ShellController::NodeKind::Proxy, false);
 }
 
 void ShellConnectPanel::openAddNodeMenu() {
     const auto nodes = m_controller->chainNodes();
     if (nodes.size() >= ShellController::kMaxChainNodes) return;
     const bool hasProxy = nodes.last().kind == ShellController::NodeKind::Proxy;
-    QMenu menu(this);
-    // A VPN goes in front of the proxy; a proxy only at the end, and only one.
-    menu.addAction(tr("VPN server"), this, [this, hasProxy] {
-        const int count = m_controller->chainNodes().size();
+    ShellNodeTypeDialog dialog(tr("New node"), !hasProxy, window());
+    if (dialog.exec() != QDialog::Accepted) return;
+    // A VPN goes in front of the proxy; a proxy only at the end.
+    const int count = int(nodes.size());
+    if (dialog.proxyChosen()) {
+        pickNode(count, true, true);
+    } else {
         pickNode(hasProxy ? count - 1 : count, false, true);
-    });
-    auto *proxy = menu.addAction(hasProxy ? tr("Proxy (already in the chain)") : tr("Proxy"), this,
-                                 [this] { pickNode(m_controller->chainNodes().size(), true, true); });
-    if (hasProxy) {
-        // Greyed out with the reason, so it is clear why it cannot be chosen.
-        proxy->setEnabled(false);
-        proxy->setToolTip(tr("A chain has only one proxy, and it is always the last node."));
-        menu.setToolTipsVisible(true);
     }
-    menu.exec(QCursor::pos());
 }
 
 void ShellConnectPanel::pickNode(int index, bool proxy, bool insert) {
@@ -572,29 +551,39 @@ void ShellConnectPanel::pickNode(int index, bool proxy, bool insert) {
         insert = true;
     }
     const int current = !insert && index < nodes.size() ? nodes.at(index).profileId : -1;
+    const QString title = tr("Node %1").arg(index + 1);
+    const bool removable = !insert && nodes.size() > 1;
     int chosen = -1;
+    bool removed = false;
     if (proxy) {
-        ShellProxyPickerDialog dialog(m_controller, current, window());
+        ShellProxyPickerDialog dialog(m_controller, current, window(), title, removable);
         if (dialog.exec() != QDialog::Accepted) return;
         chosen = dialog.chosenId();
+        removed = dialog.removed();
     } else {
         QSet<int> excluded;
         for (int i = 0; i < nodes.size(); ++i) {
             if ((insert || i != index) && nodes.at(i).profileId >= 0) excluded.insert(nodes.at(i).profileId);
         }
-        ShellServerPickerDialog dialog(m_controller, current, excluded, window());
+        ShellServerPickerDialog dialog(m_controller, current, excluded, window(), title, removable);
         if (dialog.exec() != QDialog::Accepted) return;
         chosen = dialog.chosenId();
+        removed = dialog.removed();
     }
-    if (chosen < 0) return;
-    const ShellController::ChainNode node{proxy ? ShellController::NodeKind::Proxy : ShellController::NodeKind::Vpn, chosen};
-    if (insert) {
-        nodes.insert(qBound(0, index, int(nodes.size())), node);
-    } else if (index < nodes.size()) {
-        nodes[index] = node;
+    if (removed) {
+        nodes.removeAt(index);
+    } else {
+        if (chosen < 0) return;
+        const ShellController::ChainNode node{proxy ? ShellController::NodeKind::Proxy : ShellController::NodeKind::Vpn, chosen};
+        if (insert) {
+            nodes.insert(qBound(0, index, int(nodes.size())), node);
+        } else if (index < nodes.size()) {
+            nodes[index] = node;
+        }
     }
     // Nodes still without a server are dropped, so the chain that is saved is complete.
     nodes.removeIf([](const ShellController::ChainNode &each) { return each.profileId < 0; });
+    if (nodes.isEmpty()) return;
     QString error;
     if (!m_controller->setChainNodes(nodes, &error)) ShellAlert(window(), tr("Could not change the chain"), error);
 }

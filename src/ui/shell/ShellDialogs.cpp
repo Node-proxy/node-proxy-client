@@ -844,9 +844,28 @@ ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, QW
     });
 }
 
-ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent)
+namespace {
+    // "Remove node" at the bottom of a node's picker.
+    void shellAddRemoveNode(QDialog *dialog, QVBoxLayout *layout, bool *removed) {
+        auto *remove = new QPushButton(QCoreApplication::translate("ShellDialogs", "Remove node"), dialog);
+        ShellSetRole(remove, "stop");
+        shellDialogButton(remove);
+        QObject::connect(remove, &QPushButton::clicked, dialog, [dialog, removed] {
+            *removed = true;
+            dialog->accept();
+        });
+        auto *row = new QHBoxLayout;
+        row->addStretch(1);
+        row->addWidget(remove);
+        row->addStretch(1);
+        layout->addLayout(row);
+    }
+} // namespace
+
+ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent,
+                                                 const QString &title, bool removable)
     : QDialog(parent) {
-    auto *layout = shellPickerLayout(this, tr("VPN server"), QString());
+    auto *layout = shellPickerLayout(this, title, QString());
     auto *browser = new ShellServerBrowser(controller, true, this);
     browser->setPickMode(currentId, excluded);
     layout->addWidget(browser, 1);
@@ -854,10 +873,13 @@ ShellServerPickerDialog::ShellServerPickerDialog(ShellController *controller, in
         m_chosen = id;
         QTimer::singleShot(160, this, &QDialog::accept);
     });
+    if (removable) shellAddRemoveNode(this, layout, &m_removed);
 }
 
-ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent) : QDialog(parent) {
-    auto *layout = shellPickerLayout(this, tr("Your proxy"), QString());
+ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent, const QString &title,
+                                               bool removable)
+    : QDialog(parent) {
+    auto *layout = shellPickerLayout(this, title, QString());
     auto *browser = new ShellProxyBrowser(controller, true, this);
     browser->setPickMode(currentId);
     layout->addWidget(browser, 1);
@@ -865,6 +887,51 @@ ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, int 
         m_chosen = id;
         QTimer::singleShot(160, this, &QDialog::accept);
     });
+    if (removable) shellAddRemoveNode(this, layout, &m_removed);
+}
+
+ShellNodeTypeDialog::ShellNodeTypeDialog(const QString &title, bool proxyAllowed, QWidget *parent) : QDialog(parent) {
+    shellStyleDialog(this);
+    setWindowTitle(title);
+    setFixedSize(400, 290);
+    const ShellPalette palette = ShellPalette::current();
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(20, 18, 20, 16);
+    layout->setSpacing(10);
+    auto *heading = new QLabel(title, this);
+    ShellSetFontPx(heading, 19, true);
+    layout->addWidget(heading);
+    layout->addSpacing(4);
+
+    auto *vpn = new ShellRowCard(this);
+    vpn->setShellPalette(palette);
+    vpn->setContent(ShellGlyph::Shield, tr("From a subscription or by a key"), tr("VPN server"));
+    connect(vpn, &QAbstractButton::clicked, this, [this] {
+        m_proxy = false;
+        accept();
+    });
+    layout->addWidget(vpn);
+
+    auto *proxy = new ShellRowCard(this);
+    proxy->setShellPalette(palette);
+    proxy->setContent(ShellGlyph::Server,
+                      proxyAllowed ? tr("HTTP or SOCKS5, always the last node") : tr("Already in the chain: a chain has only one proxy"),
+                      tr("Proxy"));
+    proxy->setEnabled(proxyAllowed);
+    connect(proxy, &QAbstractButton::clicked, this, [this] {
+        m_proxy = true;
+        accept();
+    });
+    layout->addWidget(proxy);
+    layout->addStretch(1);
+
+    auto *cancel = new QPushButton(tr("Cancel"), this);
+    shellDialogButton(cancel);
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
+    auto *row = new QHBoxLayout;
+    row->addStretch(1);
+    row->addWidget(cancel);
+    layout->addLayout(row);
 }
 
 ShellProxyPickerDialog::ShellProxyPickerDialog(ShellController *controller, QWidget *parent) : QDialog(parent) {

@@ -17564,32 +17564,12 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Отключить</translation>
     </message>
     <message>
-        <source>VPN server</source>
-        <translation>VPN-сервер</translation>
+        <source>Node %1</source>
+        <translation>Узел %1</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Прокси</translation>
-    </message>
-    <message>
-        <source>Choose a proxy</source>
-        <translation>Выбрать прокси</translation>
-    </message>
-    <message>
-        <source>Choose a VPN server</source>
-        <translation>Выбрать VPN-сервер</translation>
-    </message>
-    <message>
-        <source>Remove node</source>
-        <translation>Убрать узел</translation>
-    </message>
-    <message>
-        <source>Proxy (already in the chain)</source>
-        <translation>Прокси (уже есть в цепочке)</translation>
-    </message>
-    <message>
-        <source>A chain has only one proxy, and it is always the last node.</source>
-        <translation>В цепочке может быть только один прокси, и он всегда последний узел.</translation>
+        <source>New node</source>
+        <translation>Новый узел</translation>
     </message>
     <message>
         <source>Could not change the chain</source>
@@ -17604,12 +17584,20 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Выберите VPN или прокси</translation>
     </message>
     <message>
-        <source>Node %1</source>
-        <translation>Узел %1</translation>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
     </message>
     <message>
         <source>VPN</source>
         <translation>VPN</translation>
+    </message>
+    <message>
+        <source>Choose a proxy</source>
+        <translation>Выбрать прокси</translation>
+    </message>
+    <message>
+        <source>Choose a VPN server</source>
+        <translation>Выбрать VPN-сервер</translation>
     </message>
     <message>
         <source>UDP</source>
@@ -17778,6 +17766,10 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Отмена</translation>
     </message>
     <message>
+        <source>Remove node</source>
+        <translation>Убрать узел</translation>
+    </message>
+    <message>
         <source>Protection against leaks</source>
         <translation>Защита от утечек</translation>
     </message>
@@ -17863,6 +17855,33 @@ While you are not connected, the internet always works. You can change this in S
     <message>
         <source>through the VPN</source>
         <translation>через VPN</translation>
+    </message>
+</context>
+<context>
+    <name>ShellNodeTypeDialog</name>
+    <message>
+        <source>From a subscription or by a key</source>
+        <translation>Из подписки или по ключу</translation>
+    </message>
+    <message>
+        <source>VPN server</source>
+        <translation>VPN-сервер</translation>
+    </message>
+    <message>
+        <source>HTTP or SOCKS5, always the last node</source>
+        <translation>HTTP или SOCKS5, всегда последний узел</translation>
+    </message>
+    <message>
+        <source>Already in the chain: a chain has only one proxy</source>
+        <translation>Уже есть в цепочке: прокси может быть только один</translation>
+    </message>
+    <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
     </message>
 </context>
 <context>

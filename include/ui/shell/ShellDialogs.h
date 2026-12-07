@@ -112,13 +112,18 @@ class ShellServerPickerDialog : public QDialog {
 public:
     explicit ShellServerPickerDialog(ShellController *controller, QWidget *parent = nullptr);
 
-    // For one node of the chain: nothing is selected; chosenId() has the answer after accept.
-    ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent);
+    // For one node of the chain, titled `title`: nothing is selected; chosenId() has the answer after accept, or removed()
+    // when the user took the node out (offered with removable).
+    ShellServerPickerDialog(ShellController *controller, int currentId, const QSet<int> &excluded, QWidget *parent,
+                            const QString &title, bool removable);
 
     int chosenId() const { return m_chosen; }
 
+    bool removed() const { return m_removed; }
+
 private:
     int m_chosen = -1;
+    bool m_removed = false;
 };
 
 // Chooses the proxy in use (and adds, edits, deletes, checks UDP).
@@ -128,13 +133,30 @@ class ShellProxyPickerDialog : public QDialog {
 public:
     explicit ShellProxyPickerDialog(ShellController *controller, QWidget *parent = nullptr);
 
-    // For the proxy node of the chain: chosenId() has the answer after accept.
-    ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent);
+    // For the proxy node of the chain: chosenId() has the answer after accept, or removed() (offered with removable).
+    ShellProxyPickerDialog(ShellController *controller, int currentId, QWidget *parent, const QString &title, bool removable);
 
     int chosenId() const { return m_chosen; }
 
+    bool removed() const { return m_removed; }
+
 private:
     int m_chosen = -1;
+    bool m_removed = false;
+};
+
+// What a new node of the chain is: a VPN server or a proxy (offered only while the chain has none).
+class ShellNodeTypeDialog : public QDialog {
+    Q_OBJECT
+
+public:
+    ShellNodeTypeDialog(const QString &title, bool proxyAllowed, QWidget *parent);
+
+    // After accept.
+    bool proxyChosen() const { return m_proxy; }
+
+private:
+    bool m_proxy = false;
 };
 
 // The language question of the very first start, before the translator is loaded.
