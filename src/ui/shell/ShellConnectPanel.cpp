@@ -136,7 +136,7 @@ protected:
                 m_active = false;
                 m_press = mouse->globalPosition().toPoint();
                 // A grip drags at once; a card first waits to tell a click from a drag.
-                if (qobject_cast<ShellNodeGrip *>(watched) != nullptr) {
+                if (dynamic_cast<ShellNodeGrip *>(watched) != nullptr) {
                     begin(watched);
                     return true;
                 }
@@ -677,7 +677,11 @@ void ShellConnectPanel::refreshNodes() {
     for (auto *row : m_nodeRows) row->setCompact(compact);
     m_button->setDiameter(compact ? 124 : 150);
     for (int i = 0; i < m_nodeRows.size(); ++i) {
-        if (auto *grip = m_nodeRows.at(i)->parentWidget()->findChild<ShellNodeGrip *>()) {
+        ShellNodeGrip *grip = nullptr;
+        for (auto *child : m_nodeRows.at(i)->parentWidget()->findChildren<QWidget *>()) {
+            if ((grip = dynamic_cast<ShellNodeGrip *>(child)) != nullptr) break;
+        }
+        if (grip != nullptr) {
             grip->setActive(!empty && movable > 1 && i < movable, m_palette.textSecondary);
         }
     }
