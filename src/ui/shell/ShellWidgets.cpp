@@ -421,8 +421,7 @@ void ShellChainView::mouseMoveEvent(QMouseEvent *event) {
     QString tip;
     if (index >= 0) {
         tip = m_nodes[index].title;
-        if (!m_nodes[index].subtitle.isEmpty()) tip += QLatin1Char('
-') + m_nodes[index].subtitle;
+        if (!m_nodes[index].subtitle.isEmpty()) tip += QLatin1Char('\n') + m_nodes[index].subtitle;
     }
     if (toolTip() != tip) setToolTip(tip);
     const int hovered = index >= 0 && m_nodes[index].clickable ? index : -1;
