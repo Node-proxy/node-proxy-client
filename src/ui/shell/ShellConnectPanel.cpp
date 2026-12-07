@@ -859,7 +859,7 @@ void ShellConnectPanel::refreshState() {
         const bool proxy = node.kind == Kind::Proxy;
         QString address = tr("not chosen");
         if (profile != nullptr) {
-            address = shellHostOnly(proxy ? ShellController::proxyAddress(profile) : ShellController::vpnDialAddress(profile));
+            address = shellHostOnly(m_controller->nodeAddress(profile));
         }
         nodesShown.append(ShellChainView::Node{proxy ? ShellGlyph::Server : ShellGlyph::Shield, proxy ? tr("Proxy") : tr("VPN"), address,
                                                profile != nullptr ? hop : NodeState::Off, true});

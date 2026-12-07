@@ -120,6 +120,10 @@ public:
     // host:port of a proxy.
     static QString proxyAddress(const std::shared_ptr<Configs::Profile> &profile);
 
+    // Where a node of the chain is, by IP where possible: the address it is dialed at, else one looked up while connected
+    // (then the lookup goes through the chain, so nothing leaks); the configured name until then. host:port for a proxy.
+    QString nodeAddress(const std::shared_ptr<Configs::Profile> &profile);
+
     // This computer's address in the local network, or empty.
     static QString localAddress();
 
@@ -257,5 +261,8 @@ private:
     qint64 m_sessionUp = 0;
     QList<QPair<qint64, qint64>> m_rateHistory;
     QHash<int, UdpSupport> m_udp;
+    // Server names of the chain's nodes looked up while connected -> their IP.
+    QHash<QString, QString> m_resolved;
+    QSet<QString> m_resolving;
     int m_udpChecking = -1;
 };

@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QHash>
 #include <QHostAddress>
+#include <QHostInfo>
 #include <QLocale>
 #include <QNetworkInterface>
 #include <QPointer>
@@ -484,6 +485,37 @@ QString ShellController::vpnDialAddress(const std::shared_ptr<Configs::Profile> 
 QString ShellController::proxyAddress(const std::shared_ptr<Configs::Profile> &profile) {
     if (profile == nullptr || profile->outbound == nullptr) return {};
     return profile->outbound->DisplayAddress();
+}
+
+QString ShellController::nodeAddress(const std::shared_ptr<Configs::Profile> &profile) {
+    if (profile == nullptr || profile->outbound == nullptr) return {};
+    const bool proxy = isProxyType(profile->type);
+    const QString configured = proxy ? proxyAddress(profile) : vpnDialAddress(profile);
+    QString host = profile->outbound->GetAddress().trimmed();
+    if (host.startsWith(QLatin1Char('[')) && host.endsWith(QLatin1Char(']'))) host = host.mid(1, host.size() - 2);
+    if (host.isEmpty() || !QHostAddress(host).isNull()) return configured;
+    // The first VPN is dialed at its cached IP.
+    if (!proxy && configured != host) return configured;
+    const QString port = proxy ? configured.section(QLatin1Char(':'), -1) : QString();
+    if (const QString ip = m_resolved.value(host); !ip.isEmpty()) return proxy ? ip + QLatin1Char(':') + port : ip;
+    if (status() == Status::Protected && !chainDown() && !m_resolving.contains(host)) {
+        m_resolving.insert(host);
+        QHostInfo::lookupHost(host, this, [this, host](const QHostInfo &info) {
+            m_resolving.remove(host);
+            QString found;
+            for (const auto &address : info.addresses()) {
+                if (address.protocol() == QAbstractSocket::IPv4Protocol) {
+                    found = address.toString();
+                    break;
+                }
+                if (found.isEmpty()) found = address.toString();
+            }
+            if (found.isEmpty()) return;
+            m_resolved.insert(host, found);
+            emit stateChanged();
+        });
+    }
+    return configured;
 }
 
 QString ShellController::localAddress() {

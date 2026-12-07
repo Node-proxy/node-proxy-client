@@ -410,6 +410,14 @@ int ShellChainView::nodeAt(const QPoint &pos) const {
 
 void ShellChainView::mouseMoveEvent(QMouseEvent *event) {
     const int index = nodeAt(event->position().toPoint());
+    // The labels are cut to fit: the tool tip has them in full.
+    QString tip;
+    if (index >= 0) {
+        tip = m_nodes[index].title;
+        if (!m_nodes[index].subtitle.isEmpty()) tip += QLatin1Char('
+') + m_nodes[index].subtitle;
+    }
+    if (toolTip() != tip) setToolTip(tip);
     const int hovered = index >= 0 && m_nodes[index].clickable ? index : -1;
     if (hovered != m_hovered) {
         m_hovered = hovered;
