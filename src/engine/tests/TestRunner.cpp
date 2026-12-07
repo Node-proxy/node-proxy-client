@@ -565,6 +565,14 @@ namespace Engine {
         testRunnerApply(observer_, std::move(updates), Configs::ProfileColumn::ServiceChecks);
     }
 
+    namespace {
+        // A secure chain running in Tun mode: the kill switch lets only the chain out, so probes go through it.
+        bool testRunnerThroughTunnel(bool running) {
+            const auto &settings = Configs::dataManager->settingsRepo;
+            return running && settings->secure_chain_mode && settings->spmode_vpn;
+        }
+    } // namespace
+
     bool TestRunner::runUrlTests(const QList<int>& profileIDs, const std::function<void()>& onFinished, bool interactive,
                                  const ResultHook& onResult) {
         return runLatencyGroup(LatencyKind::Url, profileIDs, onFinished, false, interactive, onResult);
@@ -799,6 +807,8 @@ namespace Engine {
             auto runBatch = [this, isUrl, &onResult](const QList<std::shared_ptr<Configs::Profile>>& profileSlice, const QList<int>& ids) {
                 // Per batch, not per probe: a batch's probes drain each other's results, and tags restart each batch.
                 sessionGen_.fetch_add(1);
+                Configs::SetTestsThroughTunnel(testRunnerThroughTunnel(runningSnapshot_() != nullptr));
+
                 auto buildObject = Configs::BuildTestConfig(profileSlice);
                 if (!buildObject->error.isEmpty()) {
                     MW_show_log(MainWindowTr::tr("Failed to build test config for batch: ") + buildObject->error);
@@ -947,6 +957,8 @@ namespace Engine {
                 if (stopRequested_.load()) break;
                 const auto ids = profileIDs.mid(i, kTestRunnerServiceBatchSize);
                 sessionGen_.fetch_add(1);
+                Configs::SetTestsThroughTunnel(testRunnerThroughTunnel(runningSnapshot_() != nullptr));
+
                 const auto buildObject = Configs::BuildTestConfig(Configs::dataManager->profilesRepo->GetProfileBatch(ids));
                 if (!buildObject->error.isEmpty()) {
                     MW_show_log(MainWindowTr::tr("Failed to build test config for batch: ") + buildObject->error);
@@ -1023,6 +1035,8 @@ namespace Engine {
                 observer_->testPanelSeeded(TestKind::Speed, profileIDs.size(), profileIDs);
                 observer_->testViewChanged(true);
                 auto runBatch = [this](const QList<std::shared_ptr<Configs::Profile>>& profileSlice) {
+                    Configs::SetTestsThroughTunnel(testRunnerThroughTunnel(runningSnapshot_() != nullptr));
+
                     auto buildObject = Configs::BuildTestConfig(profileSlice);
                     if (!buildObject->error.isEmpty()) {
                         MW_show_log(MainWindowTr::tr("Failed to build batch test config: ") + buildObject->error);

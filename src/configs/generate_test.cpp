@@ -8,6 +8,7 @@
 #include "include/global/Configs.hpp"
 
 #include <QApplication>
+#include <atomic>
 #include <QFileInfo>
 #include <QHostAddress>
 #include <QMutex>
@@ -35,6 +36,10 @@
 #include <string_view>
 
 namespace Configs {
+    namespace {
+        std::atomic<bool> g_testsThroughTunnel{false};
+    } // namespace
+
     using namespace gen;
 
     namespace {
@@ -296,8 +301,9 @@ namespace Configs {
         if (ctx.result->isXrayNeeded || !res->xrayFullConfigs.isEmpty()) {
             res->xrayDnsStrategy = getXrayOutboundDomainStrategy();
         }
+        // Through a running secure chain the probes leave by the OS routes, i.e. into the tunnel.
         QJsonObject routeObj{
-                {"auto_detect_interface", true},
+                {"auto_detect_interface", !g_testsThroughTunnel.load()},
                 {"default_domain_resolver", directDomainResolver()},
         };
         if (!routeRules.isEmpty()) routeObj["rules"] = routeRules;
@@ -310,6 +316,11 @@ namespace Configs {
         return res;
     }
     } // namespace
+
+    void SetTestsThroughTunnel(bool on)
+    {
+        g_testsThroughTunnel.store(on);
+    }
 
     std::shared_ptr<BuildTestConfigResult> BuildTestConfig(const QList<std::shared_ptr<Profile> > &profiles)
     {

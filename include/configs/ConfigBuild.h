@@ -119,6 +119,10 @@ namespace Configs
 
     std::shared_ptr<BuildTestConfigResult> BuildTestConfig(const QList<std::shared_ptr<Profile> > &profiles);
 
+    // While a secure chain runs in Tun mode the kill switch lets nothing but the chain out, so the test configs built
+    // next dial through the tunnel (no interface binding) instead of past it. Any thread.
+    void SetTestsThroughTunnel(bool on);
+
     struct ScanTestTarget {
         QString address;
         // 0 = keep the profile's port.
