@@ -63,6 +63,13 @@ namespace {
 // ---------------------------------------------------------------------------------------------------------------------
 // ShellConnectButton
 
+void ShellConnectButton::setDiameter(int diameter) {
+    if (m_diameter == diameter) return;
+    m_diameter = diameter;
+    updateGeometry();
+    update();
+}
+
 ShellConnectButton::ShellConnectButton(int diameter, QWidget *parent)
     : QAbstractButton(parent), m_diameter(diameter), m_palette(ShellPalette::light()) {
     setCursor(Qt::PointingHandCursor);
@@ -832,11 +839,18 @@ void ShellRowCard::setContent(ShellGlyph glyph, const QString &caption, const QS
 }
 
 QSize ShellRowCard::sizeHint() const {
-    return {300, 62};
+    return {300, m_compact ? 50 : 62};
 }
 
 QSize ShellRowCard::minimumSizeHint() const {
-    return {160, 62};
+    return {160, m_compact ? 50 : 62};
+}
+
+void ShellRowCard::setCompact(bool compact) {
+    if (m_compact == compact) return;
+    m_compact = compact;
+    updateGeometry();
+    update();
 }
 
 void ShellRowCard::animateHover(qreal to) {

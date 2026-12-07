@@ -28,6 +28,9 @@ public:
 
     explicit ShellConnectButton(int diameter, QWidget *parent = nullptr);
 
+    // A smaller button leaves room for a longer chain.
+    void setDiameter(int diameter);
+
     void setLook(Look look);
 
     void setSymbol(Symbol symbol);
@@ -223,6 +226,9 @@ public:
     // Without its own card: a row inside a group card (ShellCardGroup), only the hover is painted.
     void setFlat(bool flat);
 
+    // A lower row (50 px instead of 62) when many rows must fit.
+    void setCompact(bool compact);
+
     QSize sizeHint() const override;
 
     QSize minimumSizeHint() const override;
@@ -242,6 +248,7 @@ private:
     ShellFlag m_flag = ShellFlag::None;
     QString m_country;
     bool m_flat = false;
+    bool m_compact = false;
     QString m_caption;
     QString m_title;
     QString m_badge;

@@ -666,6 +666,10 @@ void ShellConnectPanel::refreshNodes() {
         }
     }
     m_nodes->movable = movable;
+    // Three nodes fit the simple window only with lower rows and a smaller button.
+    const bool compact = count >= ShellController::kMaxChainNodes;
+    for (auto *row : m_nodeRows) row->setCompact(compact);
+    m_button->setDiameter(compact ? 124 : 150);
     for (int i = 0; i < m_nodeRows.size(); ++i) {
         if (auto *grip = m_nodeRows.at(i)->parentWidget()->findChild<ShellNodeGrip *>()) {
             grip->setActive(!empty && movable > 1 && i < movable, m_palette.textSecondary);
