@@ -523,7 +523,8 @@ void ShellConnectPanel::refreshNodes() {
     auto *nodesLayout = static_cast<QVBoxLayout *>(m_nodes->layout());
     while (m_nodeRows.size() > count) {
         auto *row = m_nodeRows.takeLast();
-        delete row->parentWidget() != m_nodes ? row->parentWidget() : row;
+        QWidget *doomed = row->parentWidget() != m_nodes ? row->parentWidget() : row;
+        delete doomed;
     }
     // Rows sit with a divider above each but the first.
     while (m_nodeRows.size() < count) {
