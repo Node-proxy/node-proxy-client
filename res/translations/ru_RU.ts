@@ -17584,6 +17584,14 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Убрать узел</translation>
     </message>
     <message>
+        <source>Proxy (already in the chain)</source>
+        <translation>Прокси (уже есть в цепочке)</translation>
+    </message>
+    <message>
+        <source>A chain has only one proxy, and it is always the last node.</source>
+        <translation>В цепочке может быть только один прокси, и он всегда последний узел.</translation>
+    </message>
+    <message>
         <source>Could not change the chain</source>
         <translation>Не удалось изменить цепочку</translation>
     </message>

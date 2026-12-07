@@ -550,8 +550,14 @@ void ShellConnectPanel::openAddNodeMenu() {
         const int count = m_controller->chainNodes().size();
         pickNode(hasProxy ? count - 1 : count, false, true);
     });
-    auto *proxy = menu.addAction(tr("Proxy"), this, [this] { pickNode(m_controller->chainNodes().size(), true, true); });
-    proxy->setEnabled(!hasProxy);
+    auto *proxy = menu.addAction(hasProxy ? tr("Proxy (already in the chain)") : tr("Proxy"), this,
+                                 [this] { pickNode(m_controller->chainNodes().size(), true, true); });
+    if (hasProxy) {
+        // Greyed out with the reason, so it is clear why it cannot be chosen.
+        proxy->setEnabled(false);
+        proxy->setToolTip(tr("A chain has only one proxy, and it is always the last node."));
+        menu.setToolTipsVisible(true);
+    }
     menu.exec(QCursor::pos());
 }
 
