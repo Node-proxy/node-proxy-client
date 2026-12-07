@@ -3,17 +3,16 @@
 #include <QApplication>
 #include <QCursor>
 #include <QDesktopServices>
-#include <QDrag>
-#include <QDragEnterEvent>
-#include <QDragMoveEvent>
-#include <QDropEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
-#include <QMimeData>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QCoreApplication>
+#include <QEasingCurve>
+#include <QPropertyAnimation>
+#include <QPainter>
 #include <QTimer>
 #include <QToolButton>
 #include <QUrl>
@@ -63,8 +62,6 @@ namespace {
         return button;
     }
 
-    const QString kShellNodeMime = QStringLiteral("application/x-nodeproxy-node");
-
     QString shellHostOnly(const QString &address) {
         if (address.startsWith(QLatin1Char('['))) {
             const auto end = address.indexOf(QLatin1Char(']'));
@@ -75,63 +72,183 @@ namespace {
     }
 } // namespace
 
-// The card holding the chain's nodes: takes a dragged VPN node and shows where it would land.
-class ShellNodeCard : public QFrame {
+// Six dots left of a node: the handle it is dragged by (blank where the node cannot move).
+class ShellNodeGrip : public QWidget {
 public:
-    explicit ShellNodeCard(QWidget *parent) : QFrame(parent) {
-        setAcceptDrops(true);
-        m_marker = new QFrame(this);
-        ShellSetRole(m_marker, "accent");
-        m_marker->setFixedHeight(2);
-        m_marker->hide();
+    explicit ShellNodeGrip(QWidget *parent) : QWidget(parent) {
+        setFixedWidth(20);
+        setAttribute(Qt::WA_TranslucentBackground);
     }
 
-    // Rows in order and how many of them (from the top) a VPN may be dropped among: the proxy stays last.
+    void setActive(bool active, const QColor &color) {
+        m_active = active;
+        m_color = color;
+        setCursor(active ? Qt::OpenHandCursor : Qt::ArrowCursor);
+        setToolTip(active ? QCoreApplication::translate("ShellConnectPanel", "Drag to change the order") : QString());
+        update();
+    }
+
+    bool active() const { return m_active; }
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        if (!m_active) return;
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(m_color);
+        const qreal cx = width() / 2.0 + 4;
+        const qreal cy = height() / 2.0;
+        for (const qreal dx : {-2.5, 2.5}) {
+            for (const qreal dy : {-5.0, 0.0, 5.0}) painter.drawEllipse(QPointF(cx + dx, cy + dy), 1.6, 1.6);
+        }
+    }
+
+private:
+    bool m_active = false;
+    QColor m_color;
+};
+
+// The card holding the chain's nodes. A VPN node is picked up by its dots (or the card itself), follows the pointer while
+// the others make room, and lands where it is let go; the proxy stays last.
+class ShellNodeCard : public QFrame {
+public:
+    explicit ShellNodeCard(QWidget *parent) : QFrame(parent) {}
+
+    // The node holders in order, and how many of them (from the top) can move.
     QList<QWidget *> rows;
     int movable = 0;
     std::function<void(int from, int to)> onMove;
 
+    // A grip or a node card that can start a drag.
+    void watch(QWidget *handle) { handle->installEventFilter(this); }
+
+    bool dragging() const { return m_index >= 0 && m_active; }
+
 protected:
-    void dragEnterEvent(QDragEnterEvent *event) override {
-        if (event->mimeData()->hasFormat(kShellNodeMime)) event->acceptProposedAction();
-    }
-
-    void dragMoveEvent(QDragMoveEvent *event) override {
-        if (!event->mimeData()->hasFormat(kShellNodeMime)) return;
-        const int to = targetIndex(event->position().toPoint().y());
-        const int y = to < rows.size() ? rows.at(to)->geometry().top() : rows.isEmpty() ? 0 : rows.last()->geometry().bottom();
-        m_marker->setGeometry(14, qMax(0, y - 1), width() - 28, 2);
-        m_marker->show();
-        m_marker->raise();
-        event->acceptProposedAction();
-    }
-
-    void dragLeaveEvent(QDragLeaveEvent *event) override {
-        m_marker->hide();
-        QFrame::dragLeaveEvent(event);
-    }
-
-    void dropEvent(QDropEvent *event) override {
-        m_marker->hide();
-        if (!event->mimeData()->hasFormat(kShellNodeMime)) return;
-        const int from = event->mimeData()->data(kShellNodeMime).toInt();
-        int to = targetIndex(event->position().toPoint().y());
-        if (to > from) --to;
-        event->acceptProposedAction();
-        if (to != from && onMove) onMove(from, to);
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        switch (event->type()) {
+            case QEvent::MouseButtonPress: {
+                const auto *mouse = static_cast<QMouseEvent *>(event);
+                const int index = holderOf(watched);
+                if (mouse->button() != Qt::LeftButton || index < 0 || index >= movable || movable < 2) return false;
+                m_index = index;
+                m_active = false;
+                m_press = mouse->globalPosition().toPoint();
+                // A grip drags at once; a card first waits to tell a click from a drag.
+                if (qobject_cast<ShellNodeGrip *>(watched) != nullptr) {
+                    begin(watched);
+                    return true;
+                }
+                return false;
+            }
+            case QEvent::MouseMove: {
+                if (m_index < 0) return false;
+                const auto *mouse = static_cast<QMouseEvent *>(event);
+                if (!m_active) {
+                    if ((mouse->globalPosition().toPoint() - m_press).manhattanLength() < QApplication::startDragDistance()) return false;
+                    begin(watched);
+                }
+                follow(mouse->globalPosition().toPoint().y());
+                return true;
+            }
+            case QEvent::MouseButtonRelease: {
+                if (m_index < 0) return false;
+                const bool wasDragging = m_active;
+                if (wasDragging) finish();
+                m_index = -1;
+                m_active = false;
+                return wasDragging;
+            }
+            default:
+                return false;
+        }
     }
 
 private:
-    // The gap the pointer is nearest to, among the movable rows.
-    int targetIndex(int y) const {
-        int index = 0;
-        for (int i = 0; i < movable && i < rows.size(); ++i) {
-            if (y > rows.at(i)->geometry().center().y()) index = i + 1;
+    int holderOf(QObject *watched) const {
+        auto *widget = qobject_cast<QWidget *>(watched);
+        for (int i = 0; i < rows.size(); ++i) {
+            if (rows.at(i) == widget || rows.at(i)->isAncestorOf(widget)) return i;
         }
-        return index;
+        return -1;
     }
 
-    QFrame *m_marker = nullptr;
+    void begin(QObject *watched) {
+        m_active = true;
+        if (auto *button = qobject_cast<QAbstractButton *>(watched)) button->setDown(false);
+        m_slots.clear();
+        for (auto *row : rows) m_slots << row->y();
+        auto *holder = rows.at(m_index);
+        m_grab = m_press.y() - holder->mapToGlobal(QPoint(0, 0)).y();
+        m_target = m_index;
+        // Lifted: the glass card under it while it moves.
+        ShellSetRole(holder, "card");
+        holder->setAttribute(Qt::WA_StyledBackground, true);
+        holder->raise();
+        QApplication::setOverrideCursor(Qt::ClosedHandCursor);
+    }
+
+    void follow(int globalY) {
+        auto *holder = rows.at(m_index);
+        const int top = qBound(m_slots.first(), mapFromGlobal(QPoint(0, globalY)).y() - m_grab, m_slots.at(movable - 1));
+        holder->move(holder->x(), top);
+        int target = 0;
+        for (int i = 0; i < movable; ++i) {
+            if (qAbs(m_slots.at(i) - top) < qAbs(m_slots.at(target) - top)) target = i;
+        }
+        if (target == m_target) return;
+        m_target = target;
+        // The other movable nodes take the places left free, in their order.
+        QList<int> order;
+        for (int i = 0; i < movable; ++i) {
+            if (i != m_index) order << i;
+        }
+        order.insert(m_target, m_index);
+        for (int place = 0; place < order.size(); ++place) {
+            if (order.at(place) != m_index) slide(rows.at(order.at(place)), m_slots.at(place));
+        }
+    }
+
+    void finish() {
+        QApplication::restoreOverrideCursor();
+        auto *holder = rows.at(m_index);
+        ShellSetRole(holder, "");
+        holder->setAttribute(Qt::WA_StyledBackground, false);
+        const int from = m_index;
+        const int to = m_target;
+        for (auto *row : rows) {
+            for (auto *animation : row->findChildren<QPropertyAnimation *>(Qt::FindDirectChildrenOnly)) animation->stop();
+        }
+        // Done before the move is saved, so the redraw it causes is not held back as "still dragging".
+        m_index = -1;
+        m_active = false;
+        if (to != from && onMove) {
+            onMove(from, to);
+        }
+        // Back into the layout's places (the moved nodes are already redrawn in their new order).
+        layout()->invalidate();
+        layout()->activate();
+    }
+
+    static void slide(QWidget *row, int y) {
+        for (auto *running : row->findChildren<QPropertyAnimation *>(Qt::FindDirectChildrenOnly)) {
+            running->stop();
+            running->deleteLater();
+        }
+        auto *animation = new QPropertyAnimation(row, "pos", row);
+        animation->setDuration(150);
+        animation->setEasingCurve(QEasingCurve::OutCubic);
+        animation->setEndValue(QPoint(row->x(), y));
+        animation->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+
+    int m_index = -1;
+    bool m_active = false;
+    QPoint m_press;
+    int m_grab = 0;
+    int m_target = -1;
+    QList<int> m_slots;
 };
 
 ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *parent)
@@ -251,6 +368,7 @@ ShellConnectPanel::ShellConnectPanel(ShellController *controller, QWidget *paren
     nodesLayout->setContentsMargins(0, 2, 0, 2);
     nodesLayout->setSpacing(0);
     m_nodes->onMove = [this](int from, int to) { moveNode(from, to); };
+    m_nodes->setAcceptDrops(false);
     layout->addWidget(m_nodes);
     m_addNode = shellPanelLink(tr("+ Add node"), this);
     connect(m_addNode, &QPushButton::clicked, this, &ShellConnectPanel::openAddNodeMenu);
@@ -483,38 +601,10 @@ void ShellConnectPanel::moveNode(int from, int to) {
     if (!m_controller->setChainNodes(nodes, &error)) ShellAlert(window(), tr("Could not change the chain"), error);
 }
 
-bool ShellConnectPanel::eventFilter(QObject *watched, QEvent *event) {
-    const int index = m_nodeRows.indexOf(qobject_cast<ShellRowCard *>(watched));
-    if (index < 0) return QWidget::eventFilter(watched, event);
-    if (event->type() == QEvent::MouseButtonPress) {
-        const auto *mouse = static_cast<QMouseEvent *>(event);
-        if (mouse->button() == Qt::LeftButton) {
-            m_pressIndex = index;
-            m_pressPos = mouse->position().toPoint();
-        }
-    } else if (event->type() == QEvent::MouseMove && m_pressIndex == index) {
-        const auto *mouse = static_cast<QMouseEvent *>(event);
-        if ((mouse->buttons() & Qt::LeftButton) == 0 || index >= m_nodes->movable || m_nodes->movable < 2) return false;
-        if ((mouse->position().toPoint() - m_pressPos).manhattanLength() < QApplication::startDragDistance()) return false;
-        auto *row = m_nodeRows.at(index);
-        m_pressIndex = -1;
-        auto *drag = new QDrag(row);
-        auto *mime = new QMimeData;
-        mime->setData(kShellNodeMime, QByteArray::number(index));
-        drag->setMimeData(mime);
-        drag->setPixmap(row->grab());
-        drag->setHotSpot(m_pressPos);
-        row->setDown(false);
-        drag->exec(Qt::MoveAction);
-        return true;
-    } else if (event->type() == QEvent::MouseButtonRelease) {
-        m_pressIndex = -1;
-    }
-    return QWidget::eventFilter(watched, event);
-}
-
 void ShellConnectPanel::refreshNodes() {
     using Kind = ShellController::NodeKind;
+    // Not while a node is being dragged: the drag owns the rows' places until it lands.
+    if (m_nodes->dragging()) return;
     const auto nodes = m_controller->chainNodes();
     bool empty = true;
     for (const auto &node : nodes) empty = empty && node.profileId < 0;
@@ -541,10 +631,16 @@ void ShellConnectPanel::refreshNodes() {
             dividerRow->addWidget(divider);
             holderLayout->addLayout(dividerRow);
         }
+        auto *line = new QHBoxLayout;
+        line->setContentsMargins(0, 0, 0, 0);
+        line->setSpacing(0);
+        auto *grip = new ShellNodeGrip(holder);
+        m_nodes->watch(grip);
+        line->addWidget(grip);
         auto *row = new ShellRowCard(holder);
         row->setFlat(true);
         row->setShellPalette(m_palette);
-        row->installEventFilter(this);
+        m_nodes->watch(row);
         const int rowIndex = int(m_nodeRows.size());
         connect(row, &QAbstractButton::clicked, this, [this, rowIndex] {
             bool blank = true;
@@ -555,7 +651,8 @@ void ShellConnectPanel::refreshNodes() {
                 openNodeMenu(rowIndex);
             }
         });
-        holderLayout->addWidget(row);
+        line->addWidget(row, 1);
+        holderLayout->addLayout(line);
         nodesLayout->addWidget(holder);
         m_nodeRows.append(row);
     }
@@ -569,6 +666,11 @@ void ShellConnectPanel::refreshNodes() {
         }
     }
     m_nodes->movable = movable;
+    for (int i = 0; i < m_nodeRows.size(); ++i) {
+        if (auto *grip = m_nodeRows.at(i)->parentWidget()->findChild<ShellNodeGrip *>()) {
+            grip->setActive(!empty && movable > 1 && i < movable, m_palette.textSecondary);
+        }
+    }
 
     QList<int> unknownCountries;
     if (empty) {
@@ -583,7 +685,6 @@ void ShellConnectPanel::refreshNodes() {
             const auto profile = node.profileId >= 0 ? Configs::dataManager->profilesRepo->GetProfile(node.profileId) : nullptr;
             const bool proxy = node.kind == Kind::Proxy;
             const QString number = tr("Node %1").arg(i + 1);
-            row->setToolTip(!proxy && movable > 1 ? tr("Drag to change the order") : QString());
             if (profile == nullptr) {
                 row->setCountry(QString());
                 row->setContent(proxy ? ShellGlyph::Server : ShellGlyph::Shield, number + QStringLiteral(" · ") + (proxy ? tr("Proxy") : tr("VPN")),

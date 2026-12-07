@@ -76,8 +76,6 @@ private:
     // A dragged VPN node dropped at position `to`.
     void moveNode(int from, int to);
 
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
     QString cachedLocalAddress();
 
     ShellController *m_controller;
@@ -101,9 +99,6 @@ private:
     QList<ShellRowCard *> m_nodeRows;
     QPushButton *m_addNode = nullptr;
     QFrame *m_banner = nullptr;
-    // The row a press started on, for dragging it.
-    int m_pressIndex = -1;
-    QPoint m_pressPos;
 
     QString m_localAddress;
     QElapsedTimer m_localAddressAge;

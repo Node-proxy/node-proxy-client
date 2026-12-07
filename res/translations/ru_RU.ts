@@ -17600,10 +17600,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Узел %1</translation>
     </message>
     <message>
-        <source>Drag to change the order</source>
-        <translation>Перетащите, чтобы изменить порядок</translation>
-    </message>
-    <message>
         <source>VPN</source>
         <translation>VPN</translation>
     </message>
@@ -17706,6 +17702,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Internet</source>
         <translation>Интернет</translation>
+    </message>
+    <message>
+        <source>Drag to change the order</source>
+        <translation>Перетащите, чтобы изменить порядок</translation>
     </message>
 </context>
 <context>
